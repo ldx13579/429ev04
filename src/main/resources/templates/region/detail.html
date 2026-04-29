@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">[[${region.name}]] - 地域适应性查询</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="container mt-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">首页</a></li>
+                    <li class="breadcrumb-item"><a href="/region">地域适配</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" th:text="${region.name}">区域名称</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="container">
+            <div class="detail-section">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-3">
+                            <i class="bi bi-map me-2"></i>
+                            <span th:text="${region.name}">区域名称</span>
+                            <span th:if="${region.type == T(com.cropscience.entity.Region).RegionType.CLIMATE_ZONE}" 
+                                  class="badge bg-info ms-2">气候带</span>
+                            <span th:if="${region.type == T(com.cropscience.entity.Region).RegionType.PROVINCE}" 
+                                  class="badge bg-primary ms-2">省份</span>
+                        </h2>
+                        <p class="text-muted mb-4" th:text="${region.description}">区域描述</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-3">气候与土壤</h6>
+                                <div class="mb-2">
+                                    <i class="bi bi-thermometer me-2 text-danger"></i>
+                                    <span class="text-muted">平均温度：</span>
+                                    <span th:text="${region.averageTemperature}">-</span>
+                                </div>
+                                <div class="mb-2">
+                                    <i class="bi bi-cloud-rain me-2 text-primary"></i>
+                                    <span class="text-muted">年降雨量：</span>
+                                    <span th:text="${region.annualRainfall}">-</span>
+                                </div>
+                                <div>
+                                    <i class="bi bi-flower1 me-2 text-success"></i>
+                                    <span class="text-muted">土壤类型：</span>
+                                    <span th:text="${region.soilType}">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${suitableCrops != null and #lists.size(suitableCrops) > 0}" class="detail-section mt-4">
+                <h4 class="mb-4">
+                    <i class="bi bi-star-fill me-2 text-warning"></i>
+                    高度推荐的作物
+                </h4>
+                
+                <div class="row g-4">
+                    <div th:each="cropRegion : ${suitableCrops}" class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="mb-0" th:text="${cropRegion.crop.name}">作物名称</h5>
+                                    <span class="badge bg-success">高度推荐</span>
+                                </div>
+                                
+                                <p class="text-muted small mb-3" th:text="${#strings.substring(cropRegion.crop.introduction, 0, #numbers.min(100, #strings.length(cropRegion.crop.introduction)))} + '...'">
+                                    作物简介...
+                                </p>
+                                
+                                <div class="border-top pt-3 mt-3">
+                                    <div class="row g-2 small">
+                                        <div class="col-6">
+                                            <span class="text-muted">推荐品种：</span>
+                                            <div th:text="${cropRegion.recommendedVarieties}">-</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted">播种期：</span>
+                                            <div th:text="${cropRegion.sowingPeriod}">-</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted">收获期：</span>
+                                            <div th:text="${cropRegion.harvestPeriod}">-</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted">生长期：</span>
+                                            <div><span th:text="${cropRegion.crop.growthDays}">0</span> 天</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <a th:href="@{/crop/{id}(id=${cropRegion.crop.id})}" class="btn btn-sm btn-outline-custom">
+                                        <i class="bi bi-eye me-1"></i>查看详情
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section mt-4">
+                <h4 class="mb-4">
+                    <i class="bi bi-list-check me-2"></i>
+                    全部作物推荐
+                </h4>
+                
+                <div th:if="${allCrops != null and #lists.size(allCrops) > 0}">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>作物名称</th>
+                                    <th>适宜性</th>
+                                    <th>推荐品种</th>
+                                    <th>播种期</th>
+                                    <th>收获期</th>
+                                    <th>生长期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cropRegion : ${allCrops}">
+                                    <td class="fw-bold" th:text="${cropRegion.crop.name}">作物名称</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.HIGHLY_RECOMMENDED} ? 'bg-success' :
+                                                               ${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.RECOMMENDED} ? 'bg-primary' :
+                                                               ${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.SUITABLE} ? 'bg-warning text-dark' : 'bg-danger'">
+                                            <span th:if="${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.HIGHLY_RECOMMENDED}">高度推荐</span>
+                                            <span th:if="${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.RECOMMENDED}">推荐</span>
+                                            <span th:if="${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.SUITABLE}">适宜</span>
+                                            <span th:if="${cropRegion.suitability == T(com.cropscience.entity.CropRegion).SuitabilityLevel.NOT_RECOMMENDED}">不推荐</span>
+                                        </span>
+                                    </td>
+                                    <td th:text="${cropRegion.recommendedVarieties}">推荐品种</td>
+                                    <td th:text="${cropRegion.sowingPeriod}">播种期</td>
+                                    <td th:text="${cropRegion.harvestPeriod}">收获期</td>
+                                    <td><span th:text="${cropRegion.crop.growthDays}">0</span> 天</td>
+                                    <td>
+                                        <a th:href="@{/crop/{id}(id=${cropRegion.crop.id})}" class="btn btn-sm btn-outline-custom">
+                                            详情
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div th:if="${allCrops == null or #lists.isEmpty(allCrops)}" class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <h4 class="text-muted mt-3">暂无作物推荐数据</h4>
+                    <p class="text-muted">该区域的作物推荐数据正在更新中</p>
+                </div>
+            </div>
+            
+            <div th:if="${allCrops != null and #lists.size(allCrops) > 0}" class="detail-section mt-4">
+                <h4 class="mb-4">
+                    <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
+                    种植注意事项
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light h-100">
+                            <div class="card-body">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-cloud-sun me-2"></i>气候相关注意事项
+                                </h6>
+                                <ul class="list-unstyled">
+                                    <li th:each="cropRegion : ${allCrops}" th:if="${cropRegion.climateNotes != null}" class="py-2 border-bottom">
+                                        <i class="bi bi-info-circle me-2 text-info"></i>
+                                        <strong th:text="${cropRegion.crop.name}">作物</strong>：
+                                        <span th:text="${cropRegion.climateNotes}">气候注意事项</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light h-100">
+                            <div class="card-body">
+                                <h6 class="text-success mb-3">
+                                    <i class="bi bi-flower1 me-2"></i>土壤与栽培注意事项
+                                </h6>
+                                <ul class="list-unstyled">
+                                    <li th:each="cropRegion : ${allCrops}" th:if="${cropRegion.soilNotes != null or cropRegion.cultivationNotes != null}" class="py-2 border-bottom">
+                                        <i class="bi bi-info-circle me-2 text-info"></i>
+                                        <strong th:text="${cropRegion.crop.name}">作物</strong>：
+                                        <span th:text="${cropRegion.soilNotes != null} ? ${cropRegion.soilNotes} : ${cropRegion.cultivationNotes}">栽培注意事项</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card border-0 bg-light mt-4">
+                    <div class="card-body">
+                        <h6 class="text-danger mb-3">
+                            <i class="bi bi-bug me-2"></i>病虫害防治注意事项
+                        </h6>
+                        <div class="row">
+                            <div th:each="cropRegion : ${allCrops}" th:if="${cropRegion.pestDiseaseNotes != null}" class="col-md-4 mb-3">
+                                <div class="card border-0 bg-white">
+                                    <div class="card-body">
+                                        <h6 class="text-danger mb-2">
+                                            <i class="bi bi-shield-exclamation me-1"></i>
+                                            <span th:text="${cropRegion.crop.name}">作物</span>
+                                        </h6>
+                                        <p class="small text-muted mb-0" th:text="${cropRegion.pestDiseaseNotes}">病虫害注意事项</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+    </th:block>
+</body>
+</html>

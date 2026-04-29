@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">问题详情 - 农作物科普系统</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="container mt-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">首页</a></li>
+                    <li class="breadcrumb-item"><a href="/community">问答社区</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" th:text="${question.title}">问题标题</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="detail-section">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge rounded-pill" 
+                                          th:classappend="${question.type == T(com.cropscience.entity.Question).QuestionType.PLANTING_ISSUE} ? 'bg-primary' : 
+                                                         ${question.type == T(com.cropscience.entity.Question).QuestionType.VARIETY_IDENTIFICATION} ? 'bg-info' : 
+                                                         ${question.type == T(com.cropscience.entity.Question).QuestionType.DISEASE_DIAGNOSIS} ? 'bg-danger' : 
+                                                         ${question.type == T(com.cropscience.entity.Question).QuestionType.PEST_CONTROL} ? 'bg-warning' : 'bg-secondary'">
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.PLANTING_ISSUE}">种植问题</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.VARIETY_IDENTIFICATION}">品种鉴别</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.DISEASE_DIAGNOSIS}">病害诊断</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.PEST_CONTROL}">虫害防治</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.OTHER}">其他</span>
+                                    </span>
+                                    <span th:if="${question.isResolved}" class="badge rounded-pill bg-success ms-2">
+                                        <i class="bi bi-check-circle me-1"></i>已解决
+                                    </span>
+                                </div>
+                                <h3 th:text="${question.title}">问题标题</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 text-muted small">
+                            <i class="bi bi-person me-1"></i><span th:text="${question.userName}">用户</span>
+                            <span class="ms-3"><i class="bi bi-eye me-1"></i><span th:text="${question.viewCount}">0</span> 浏览</span>
+                            <span class="ms-3"><i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(question.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                        </div>
+                        
+                        <div class="mb-4" style="white-space: pre-wrap;">
+                            <p th:text="${question.content}">问题内容</p>
+                        </div>
+                        
+                        <div class="d-flex align-items-center">
+                            <button class="btn btn-outline-custom me-3" id="questionLikeBtn" th:data-question-id="${question.id}" onclick="toggleQuestionLike()">
+                                <i class="bi bi-hand-thumbs-up me-1"></i>
+                                <span id="questionLikeCount" th:text="${question.likeCount}">0</span> 点赞
+                            </button>
+                            <a href="#answerForm" class="btn btn-primary-custom">
+                                <i class="bi bi-reply me-1"></i>我来回答
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section mt-4">
+                        <h4 class="mb-4">
+                            <i class="bi bi-chat-square-text me-2"></i>所有回答
+                            <span class="badge bg-secondary ms-2" th:text="${#lists.size(answers)}">0</span>
+                        </h4>
+                        
+                        <div th:each="answer : ${answers}" class="mb-4 pb-4" th:classappend="${answerStat.last} ? '' : 'border-bottom'">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="avatar-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 36px; height: 36px; border-radius: 50%;">
+                                            <span th:text="${#strings.substring(answer.userName, 0, 1)}">U</span>
+                                        </div>
+                                        <span class="fw-bold" th:text="${answer.userName}">回答者</span>
+                                        <span th:if="${answer.isExpert}" class="badge bg-warning text-dark ms-2">
+                                            <i class="bi bi-award me-1"></i>专家
+                                        </span>
+                                        <span th:if="${answer.isAccepted}" class="badge bg-success ms-2">
+                                            <i class="bi bi-check-circle me-1"></i>已采纳
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="mb-3" style="white-space: pre-wrap;">
+                                        <p th:text="${answer.content}">回答内容</p>
+                                    </div>
+                                    
+                                    <div class="d-flex align-items-center text-muted small">
+                                        <span><i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(answer.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                                        <button class="btn btn-sm btn-outline-secondary ms-3" 
+                                                th:data-answer-id="${answer.id}" 
+                                                onclick="toggleAnswerLike(this)">
+                                            <i class="bi bi-hand-thumbs-up me-1"></i>
+                                            <span th:text="${answer.likeCount}">0</span>
+                                        </button>
+                                        <button th:if="${!question.isResolved and !answer.isAccepted}" 
+                                                class="btn btn-sm btn-success ms-2"
+                                                th:data-answer-id="${answer.id}"
+                                                onclick="acceptAnswer(this)">
+                                            <i class="bi bi-check-circle me-1"></i>采纳为最佳
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${answers == null or #lists.isEmpty(answers)}" class="text-center py-5">
+                            <i class="bi bi-chat-dots display-1 text-muted"></i>
+                            <h5 class="text-muted mt-3">暂无回答</h5>
+                            <p class="text-muted">快来发表你的见解吧！</p>
+                        </div>
+                    </div>
+                    
+                    <div id="answerForm" class="detail-section mt-4">
+                        <h4 class="mb-4"><i class="bi bi-pencil-square me-2"></i>发表回答</h4>
+                        <div class="mb-3">
+                            <label for="answerContent" class="form-label">你的回答</label>
+                            <textarea class="form-control" id="answerContent" rows="5" 
+                                      placeholder="请输入你的回答内容..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="answererName" class="form-label">昵称（可选）</label>
+                            <input type="text" class="form-control" id="answererName" 
+                                   placeholder="输入你的昵称，默认为匿名用户">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="isExpert">
+                            <label class="form-check-label" for="isExpert">
+                                我是专家/有相关经验
+                            </label>
+                        </div>
+                        <button class="btn btn-primary-custom" onclick="submitAnswer()">
+                            <i class="bi bi-send me-1"></i>提交回答
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="sidebar mb-4">
+                        <h5><i class="bi bi-info-circle me-2"></i>问题状态</h5>
+                        <div class="list-unstyled">
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted">浏览次数</span>
+                                <span th:text="${question.viewCount}">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted">点赞数量</span>
+                                <span th:text="${question.likeCount}">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted">回答数量</span>
+                                <span th:text="${question.answerCount}">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="text-muted">问题状态</span>
+                                <span class="badge" th:classappend="${question.isResolved} ? 'bg-success' : 'bg-warning'">
+                                    <span th:if="${question.isResolved}">已解决</span>
+                                    <span th:unless="${question.isResolved}">待解决</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar">
+                        <h5><i class="bi bi-lightbulb me-2"></i>温馨提示</h5>
+                        <ul class="list-unstyled text-muted small">
+                            <li class="py-1"><i class="bi bi-check-circle text-success me-2"></i>详细描述问题有助于获得更好的回答</li>
+                            <li class="py-1"><i class="bi bi-check-circle text-success me-2"></i>如果问题已解决，请及时采纳最佳答案</li>
+                            <li class="py-1"><i class="bi bi-check-circle text-success me-2"></i>尊重他人，文明发言</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+        <script>
+            const questionId = [[${question.id}]];
+            
+            function toggleQuestionLike() {
+                const btn = document.getElementById('questionLikeBtn');
+                fetch('/community/question/' + questionId + '/like', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const countSpan = document.getElementById('questionLikeCount');
+                        countSpan.textContent = data.likeCount;
+                        btn.classList.toggle('active');
+                    }
+                });
+            }
+            
+            function toggleAnswerLike(btn) {
+                const answerId = btn.dataset.answerId;
+                fetch('/community/answer/' + answerId + '/like', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        btn.querySelector('span').textContent = data.likeCount;
+                    }
+                });
+            }
+            
+            function submitAnswer() {
+                const content = document.getElementById('answerContent').value;
+                const userName = document.getElementById('answererName').value || '匿名用户';
+                const isExpert = document.getElementById('isExpert').checked;
+                
+                if (!content.trim()) {
+                    alert('请输入回答内容');
+                    return;
+                }
+                
+                fetch('/community/question/' + questionId + '/answer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'content=' + encodeURIComponent(content) + '&userName=' + encodeURIComponent(userName) + '&isExpert=' + isExpert
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('回答提交成功！');
+                        location.reload();
+                    } else {
+                        alert('提交失败：' + data.message);
+                    }
+                });
+            }
+            
+            function acceptAnswer(btn) {
+                if (!confirm('确定采纳此答案为最佳答案吗？采纳后将无法更改。')) {
+                    return;
+                }
+                
+                const answerId = btn.dataset.answerId;
+                fetch('/community/answer/' + answerId + '/accept', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('答案已采纳！');
+                        location.reload();
+                    } else {
+                        alert('操作失败：' + data.message);
+                    }
+                });
+            }
+        </script>
+    </th:block>
+</body>
+</html>

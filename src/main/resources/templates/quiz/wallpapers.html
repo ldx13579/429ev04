@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">壁纸兑换 - 农作物科普系统</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="container mt-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">首页</a></li>
+                    <li class="breadcrumb-item"><a href="/quiz">互动测试</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">壁纸兑换</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="page-header mt-0">
+            <div class="container">
+                <h1><i class="bi bi-image me-3"></i>壁纸兑换</h1>
+                <p class="mt-2">用你的积分兑换精美的农作物主题壁纸</p>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="sidebar">
+                        <h5><i class="bi bi-wallet2 me-2"></i>我的积分</h5>
+                        <div class="text-center py-4">
+                            <div class="display-3 text-primary fw-bold" th:text="${currentScore}">0</div>
+                            <div class="text-muted">可用积分</div>
+                        </div>
+                        <hr>
+                        <h5><i class="bi bi-filter me-2"></i>筛选</h5>
+                        <div class="list-group">
+                            <a href="/quiz/wallpapers" class="list-group-item active">全部壁纸</a>
+                            <a href="#" class="list-group-item">已解锁</a>
+                            <a href="#" class="list-group-item">未解锁</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-9">
+                    <div th:if="${unlockedWallpapers != null and #lists.size(unlockedWallpapers) > 0}" class="detail-section mb-4">
+                        <h4 class="mb-4">
+                            <i class="bi bi-unlock-fill me-2 text-success"></i>
+                            已解锁壁纸
+                            <span class="badge bg-success ms-2" th:text="${#lists.size(unlockedWallpapers)}">0</span>
+                        </h4>
+                        
+                        <div class="row g-4">
+                            <div th:each="wallpaper : ${unlockedWallpapers}" class="col-md-4">
+                                <div class="card border-0 shadow-sm overflow-hidden h-100">
+                                    <img th:src="${wallpaper.thumbnailUrl}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="mb-0" th:text="${wallpaper.name}">壁纸名称</h6>
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>已解锁
+                                            </span>
+                                        </div>
+                                        <p class="text-muted small mb-2" th:text="${wallpaper.description}">描述</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted small">
+                                                <i class="bi bi-aspect-ratio me-1"></i>
+                                                <span th:text="${wallpaper.resolution}">分辨率</span>
+                                            </span>
+                                            <a th:href="${wallpaper.imageUrl}" target="_blank" class="btn btn-sm btn-outline-custom">
+                                                <i class="bi bi-download me-1"></i>下载
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4 class="mb-4">
+                            <i class="bi bi-lock-fill me-2 text-warning"></i>
+                            全部壁纸
+                        </h4>
+                        
+                        <div th:if="${allWallpapers != null and #lists.size(allWallpapers) > 0}">
+                            <div class="row g-4">
+                                <div th:each="wallpaper : ${allWallpapers}" class="col-md-4">
+                                    <div class="card border-0 shadow-sm overflow-hidden h-100"
+                                         th:classappend="${unlockedWallpapers != null and #lists.contains(unlockedWallpapers, wallpaper)} ? '' : 'opacity-75'">
+                                        <div class="position-relative">
+                                            <img th:src="${wallpaper.thumbnailUrl}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                                            <div th:if="${unlockedWallpapers == null or !#lists.contains(unlockedWallpapers, wallpaper)}" 
+                                                 class="position-absolute top-0 start-0 end-0 bottom-0 d-flex align-items-center justify-content-center"
+                                                 style="background: rgba(0,0,0,0.5);">
+                                                <div class="text-center text-white">
+                                                    <i class="bi bi-lock-fill display-4 mb-2"></i>
+                                                    <div class="fw-bold">
+                                                        <i class="bi bi-star me-1"></i>
+                                                        <span th:text="${wallpaper.requiredScore}">0</span> 积分
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <h6 class="mb-2" th:text="${wallpaper.name}">壁纸名称</h6>
+                                            <p class="text-muted small mb-3" th:text="${wallpaper.description}">描述</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-muted small">
+                                                    <i class="bi bi-aspect-ratio me-1"></i>
+                                                    <span th:text="${wallpaper.resolution}">分辨率</span>
+                                                </span>
+                                                <div th:if="${unlockedWallpapers == null or !#lists.contains(unlockedWallpapers, wallpaper)}">
+                                                    <button class="btn btn-sm" 
+                                                            th:classappend="${currentScore >= wallpaper.requiredScore} ? 'btn-success' : 'btn-secondary disabled'"
+                                                            th:if="${currentScore >= wallpaper.requiredScore}"
+                                                            th:data-wallpaper-id="${wallpaper.id}"
+                                                            onclick="unlockWallpaper(this)">
+                                                        <i class="bi bi-unlock me-1"></i>解锁
+                                                    </button>
+                                                    <span th:if="${currentScore < wallpaper.requiredScore}" class="text-muted small">
+                                                        <i class="bi bi-star text-warning me-1"></i>差 <span th:text="${wallpaper.requiredScore - currentScore}">0</span> 分
+                                                    </span>
+                                                </div>
+                                                <div th:if="${unlockedWallpapers != null and #lists.contains(unlockedWallpapers, wallpaper)}">
+                                                    <a th:href="${wallpaper.imageUrl}" target="_blank" class="btn btn-sm btn-outline-custom">
+                                                        <i class="bi bi-download me-1"></i>下载
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${allWallpapers == null or #lists.isEmpty(allWallpapers)}" class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <h4 class="text-muted mt-3">暂无壁纸</h4>
+                            <p class="text-muted">壁纸库正在更新中</p>
+                            <a href="/quiz/play" class="btn btn-success mt-2">
+                                <i class="bi bi-play-circle me-1"></i>开始答题赚取积分
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+        <script>
+            function unlockWallpaper(btn) {
+                const wallpaperId = btn.dataset.wallpaperId;
+                
+                if (!confirm('确定要用积分兑换这张壁纸吗？')) {
+                    return;
+                }
+                
+                fetch('/quiz/wallpaper/' + wallpaperId + '/unlock', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('壁纸解锁成功！');
+                        location.reload();
+                    } else {
+                        alert('解锁失败：' + data.message);
+                    }
+                });
+            }
+        </script>
+    </th:block>
+</body>
+</html>
