@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">地域适应性查询 - 农作物科普系统</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1><i class="bi bi-map me-3"></i>地域适应性查询</h1>
+                <p class="mt-2">选择您所在的省份或气候带，获取适合当地种植的农作物推荐</p>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="detail-section">
+                        <h4 class="mb-4"><i class="bi bi-geo-alt me-2"></i>按气候带选择</h4>
+                        <p class="text-muted mb-4">中国主要气候带分布，不同气候带适合种植不同类型的农作物</p>
+                        
+                        <div class="row g-3">
+                            <div th:each="zone : ${climateZones}" class="col-md-6">
+                                <a th:href="@{/region/{id}(id=${zone.id})}" class="text-decoration-none">
+                                    <div class="card h-100 border-0 shadow-sm hover-shadow">
+                                        <div class="card-body p-4">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+                                                    <i class="bi bi-thermometer-sun text-primary fs-4"></i>
+                                                </div>
+                                                <h5 class="mb-0" th:text="${zone.name}">气候带名称</h5>
+                                            </div>
+                                            <p class="text-muted small mb-2" th:text="${zone.description}">描述</p>
+                                            <div class="text-muted small">
+                                                <div><i class="bi bi-thermometer me-1"></i>平均温度：<span th:text="${zone.averageTemperature}">-</span></div>
+                                                <div><i class="bi bi-cloud-rain me-1"></i>年降雨量：<span th:text="${zone.annualRainfall}">-</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="detail-section">
+                        <h4 class="mb-4"><i class="bi bi-pin-map me-2"></i>按省份选择</h4>
+                        <p class="text-muted mb-4">选择您所在的省份，获取本地化的农作物种植建议</p>
+                        
+                        <div th:if="${provinces != null and #lists.size(provinces) > 0}">
+                            <div class="row g-2">
+                                <div th:each="province : ${provinces}" class="col-md-4">
+                                    <a th:href="@{/region/{id}(id=${province.id})}" 
+                                       class="btn btn-outline-custom w-100 text-start px-3 py-2">
+                                        <i class="bi bi-geo-alt me-2"></i>
+                                        <span th:text="${province.name}">省份名称</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${provinces == null or #lists.isEmpty(provinces)}" class="text-center py-4">
+                            <i class="bi bi-map display-4 text-muted"></i>
+                            <p class="text-muted mt-3">省份数据加载中...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar mt-4">
+                        <h5><i class="bi bi-lightbulb me-2"></i>种植小贴士</h5>
+                        <ul class="list-unstyled text-muted small">
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                了解当地气候带是选择作物的基础
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                无霜期决定了作物的生长周期选择
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                土壤类型影响作物根系生长
+                            </li>
+                            <li class="py-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                建议结合当地农户经验调整种植方案
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="detail-section">
+                        <h4 class="mb-4"><i class="bi bi-info-circle me-2"></i>适宜性等级说明</h4>
+                        <div class="row g-4">
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                    <span class="badge bg-success fs-6 mb-2">高度推荐</span>
+                                    <p class="text-muted small mb-0">该地区气候土壤条件非常适合此作物，产量高、品质好</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                    <span class="badge bg-primary fs-6 mb-2">推荐</span>
+                                    <p class="text-muted small mb-0">该地区适合种植此作物，需注意栽培管理</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                    <span class="badge bg-warning text-dark fs-6 mb-2">适宜</span>
+                                    <p class="text-muted small mb-0">该地区可以种植，但产量和品质可能受到一定限制</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-danger bg-opacity-10 rounded">
+                                    <span class="badge bg-danger fs-6 mb-2">不推荐</span>
+                                    <p class="text-muted small mb-0">该地区气候或土壤条件不适合此作物，不建议大面积种植</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+        <style>
+            .hover-shadow:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15) !important;
+                transition: all 0.3s ease;
+            }
+        </style>
+    </th:block>
+</body>
+</html>

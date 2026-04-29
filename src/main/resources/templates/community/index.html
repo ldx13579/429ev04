@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">问答社区 - 农作物科普系统</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1><i class="bi bi-chat-dots me-3"></i>科普问答社区</h1>
+                <p class="mt-2">分享种植经验，解答作物难题，互相学习成长</p>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="sidebar mb-4">
+                        <h5><i class="bi bi-filter me-2"></i>问题分类</h5>
+                        <div class="list-group">
+                            <a href="/community" 
+                               class="list-group-item" 
+                               th:classappend="${param.type == null and T(com.cropscience.entity.Question).QuestionType.values() != #null} ? 'active' : ''">
+                                <i class="bi bi-grid-3x3-gap me-2"></i>全部问题
+                            </a>
+                            <a href="/community?type=PLANTING_ISSUE" 
+                               class="list-group-item" 
+                               th:classappend="${param.type == 'PLANTING_ISSUE'} ? 'active' : ''">
+                                <i class="bi bi-tree me-2"></i>种植问题
+                            </a>
+                            <a href="/community?type=VARIETY_IDENTIFICATION" 
+                               class="list-group-item" 
+                               th:classappend="${param.type == 'VARIETY_IDENTIFICATION'} ? 'active' : ''">
+                                <i class="bi bi-eyeglasses me-2"></i>品种鉴别
+                            </a>
+                            <a href="/community?type=DISEASE_DIAGNOSIS" 
+                               class="list-group-item" 
+                               th:classappend="${param.type == 'DISEASE_DIAGNOSIS'} ? 'active' : ''">
+                                <i class="bi bi-virus me-2"></i>病害诊断
+                            </a>
+                            <a href="/community?type=PEST_CONTROL" 
+                               class="list-group-item" 
+                               th:classappend="${param.type == 'PEST_CONTROL'} ? 'active' : ''">
+                                <i class="bi bi-bug me-2"></i>虫害防治
+                            </a>
+                            <a href="/community?type=OTHER" 
+                               class="list-group-item" 
+                               th:classappend="${param.type == 'OTHER'} ? 'active' : ''">
+                                <i class="bi bi-three-dots me-2"></i>其他
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar">
+                        <h5><i class="bi bi-toggle-on me-2"></i>筛选状态</h5>
+                        <div class="list-group">
+                            <a href="/community?resolved=" 
+                               class="list-group-item" 
+                               th:classappend="${param.resolved == null} ? 'active' : ''">
+                                全部状态
+                            </a>
+                            <a href="/community?resolved=false" 
+                               class="list-group-item" 
+                               th:classappend="${param.resolved == 'false'} ? 'active' : ''">
+                                <i class="bi bi-hourglass-split me-2 text-warning"></i>待解决
+                            </a>
+                            <a href="/community?resolved=true" 
+                               class="list-group-item" 
+                               th:classappend="${param.resolved == 'true'} ? 'active' : ''">
+                                <i class="bi bi-check-circle me-2 text-success"></i>已解决
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-9">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="input-group w-50">
+                            <input type="text" class="form-control" id="searchKeyword" 
+                                   placeholder="搜索问题..." th:value="${keyword}">
+                            <button class="btn btn-primary-custom" type="button" onclick="searchQuestions()">
+                                <i class="bi bi-search"></i> 搜索
+                            </button>
+                        </div>
+                        <a href="/community/ask" class="btn btn-success">
+                            <i class="bi bi-plus-circle me-1"></i>我要提问
+                        </a>
+                    </div>
+                    
+                    <div th:each="question : ${questions}" class="detail-section">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge rounded-pill" 
+                                          th:classappend="${question.type == T(com.cropscience.entity.Question).QuestionType.PLANTING_ISSUE} ? 'bg-primary' : 
+                                                         ${question.type == T(com.cropscience.entity.Question).QuestionType.VARIETY_IDENTIFICATION} ? 'bg-info' : 
+                                                         ${question.type == T(com.cropscience.entity.Question).QuestionType.DISEASE_DIAGNOSIS} ? 'bg-danger' : 
+                                                         ${question.type == T(com.cropscience.entity.Question).QuestionType.PEST_CONTROL} ? 'bg-warning' : 'bg-secondary'">
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.PLANTING_ISSUE}">种植问题</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.VARIETY_IDENTIFICATION}">品种鉴别</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.DISEASE_DIAGNOSIS}">病害诊断</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.PEST_CONTROL}">虫害防治</span>
+                                        <span th:if="${question.type == T(com.cropscience.entity.Question).QuestionType.OTHER}">其他</span>
+                                    </span>
+                                    <span th:if="${question.isResolved}" class="badge rounded-pill bg-success ms-2">
+                                        <i class="bi bi-check-circle me-1"></i>已解决
+                                    </span>
+                                </div>
+                                
+                                <h5 class="mb-2">
+                                    <a th:href="@{/community/{id}(id=${question.id})}" class="text-decoration-none text-dark">
+                                        <span th:text="${question.title}">问题标题</span>
+                                    </a>
+                                </h5>
+                                
+                                <p class="text-muted small mb-2" th:text="${#strings.substring(question.content, 0, #numbers.min(150, #strings.length(question.content)))} + '...'">
+                                    问题内容预览...
+                                </p>
+                                
+                                <div class="d-flex align-items-center text-muted small">
+                                    <span><i class="bi bi-person me-1"></i><span th:text="${question.userName}">用户</span></span>
+                                    <span class="ms-3"><i class="bi bi-eye me-1"></i><span th:text="${question.viewCount}">0</span> 浏览</span>
+                                    <span class="ms-3"><i class="bi bi-hand-thumbs-up me-1"></i><span th:text="${question.likeCount}">0</span> 点赞</span>
+                                    <span class="ms-3"><i class="bi bi-chat me-1"></i><span th:text="${question.answerCount}">0</span> 回答</span>
+                                    <span class="ms-3"><i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(question.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${questions == null or #lists.isEmpty(questions)}" class="text-center py-5">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">暂无问题</h4>
+                        <p class="text-muted">快来发布第一个问题吧！</p>
+                        <a href="/community/ask" class="btn btn-success mt-2">
+                            <i class="bi bi-plus-circle me-1"></i>我要提问
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+        <script>
+            function searchQuestions() {
+                var keyword = document.getElementById('searchKeyword').value;
+                if (keyword.trim()) {
+                    window.location.href = '/community?keyword=' + encodeURIComponent(keyword);
+                } else {
+                    window.location.href = '/community';
+                }
+            }
+            
+            document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchQuestions();
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

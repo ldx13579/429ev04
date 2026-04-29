@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout::head('农作物科普系统 - ' + ${crop.name})}"></head>
+<body>
+    <nav th:replace="~{layout::nav}"></nav>
+    
+    <div class="page-header">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 mb-3">
+                    <li class="breadcrumb-item"><a href="/" class="text-white">首页</a></li>
+                    <li class="breadcrumb-item" th:if="${crop.category != null}">
+                        <a th:href="@{/category/{id}(id=${crop.category.id})}" class="text-white" th:text="${crop.category.name}">分类</a>
+                    </li>
+                    <li class="breadcrumb-item active text-white-50" aria-current="page" th:text="${crop.name}">作物名称</li>
+            </ol>
+            </nav>
+            <h1 class="display-5"><i class="bi bi-flower1 me-3"></i><span th:text="${crop.name}">作物名称</span></h1>
+            <p class="lead mt-2" th:if="${crop.scientificName != null}">
+                <em th:text="${crop.scientificName}">学名</em>
+                <span class="badge bg-white text-success ms-2" th:if="${crop.pinyinFirstLetter != null}" th:text="${crop.pinyinFirstLetter}">拼音</span>
+            </p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="sidebar sticky-top" style="top: 80px;">
+                    <div class="text-center mb-4">
+                        <img th:src="${crop.imageUrl != null ? crop.imageUrl : 'https://picsum.photos/400/300'}" 
+                             class="img-fluid rounded" 
+                             th:alt="${crop.name}"
+                             style="max-height: 250px; object-fit: cover;">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary-custom favorite-btn"
+                                th:data-crop-id="${crop.id}" th:data-type="CROP">
+                            <i class="bi bi-heart me-2"></i>收藏
+                        </button>
+                        <a th:href="@{/pdf/crop/{id}(id=${crop.id})}" class="btn btn-outline-custom">
+                            <i class="bi bi-file-pdf me-2"></i>下载PDF
+                        </a>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="bi bi-bar-chart me-2 text-success"></i>统计信息</h5>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td class="text-muted">浏览次数</td>
+                                <td class="text-end fw-bold" th:text="${crop.viewCount}">0</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">收藏次数</td>
+                                <td class="text-end fw-bold" th:text="${crop.favoriteCount}">0</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <h5 class="mt-4"><i class="bi bi-list-ul me-2"></i>快速导航</h5>
+                    <div class="list-group list-group-flush">
+                        <a href="#info" class="list-group-item list-group-item-action border-0 py-2">
+                            <i class="bi bi-info-circle me-2 text-success"></i>基本信息
+                        </a>
+                        <a href="#intro" class="list-group-item list-group-item-action border-0 py-2">
+                            <i class="bi bi-file-text me-2 text-success"></i>作物介绍
+                        </a>
+                        <a href="#diseases" class="list-group-item list-group-item-action border-0 py-2" th:if="${diseases != null and !diseases.isEmpty()}">
+                            <i class="bi bi-bug me-2 text-success"></i>病害防治 (<span th:text="${#lists.size(diseases)}">0</span>)
+                        </a>
+                        <a href="#pests" class="list-group-item list-group-item-action border-0 py-2" th:if="${pests != null and !pests.isEmpty()}">
+                            <i class="bi bi-exclamation-triangle me-2 text-success"></i>虫害防治 (<span th:text="${#lists.size(pests)}">0</span>)
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-8">
+                <div id="info" class="detail-section">
+                    <h4><i class="bi bi-info-circle me-2 text-success"></i>基本信息</h4>
+                    <table class="info-table">
+                        <tr>
+                            <td>科属</td>
+                            <td th:text="${(crop.family != null ? crop.family : '未知') + (crop.genus != null ? ' ' + crop.genus : '')}">禾本科 稻属</td>
+                        </tr>
+                        <tr th:if="${crop.category != null}">
+                            <td>分类</td>
+                            <td>
+                                <span class="badge bg-success" th:text="${crop.category.name}">粮食作物</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${crop.growthCycle != null}">
+                            <td>生长周期</td>
+                            <td th:text="${crop.growthCycle}">一年生</td>
+                        </tr>
+                        <tr th:if="${crop.growthDays != null}">
+                            <td>生长天数</td>
+                            <td th:text="${crop.growthDays} + ' 天'">120 天</td>
+                        </tr>
+                        <tr th:if="${crop.mainRegions != null}">
+                            <td>主要分布</td>
+                            <td th:text="${crop.mainRegions}">中国南方地区</td>
+                        </tr>
+                        <tr th:if="${crop.suitableSeasons != null}">
+                            <td>适宜季节</td>
+                            <td>
+                                <span class="badge bg-light text-success" th:text="${crop.suitableSeasons}">春夏季</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${crop.uses != null}">
+                            <td>主要用途</td>
+                            <td th:text="${crop.uses}">食用、饲料</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div id="intro" class="detail-section" th:if="${crop.introduction != null}">
+                    <h4><i class="bi bi-file-text me-2 text-success"></i>作物介绍</h4>
+                    <p class="text-muted" style="line-height: 1.8; text-indent: 2em;" th:text="${crop.introduction}">
+                        作物详细介绍内容...
+                    </p>
+                </div>
+                
+                <div class="detail-section" th:if="${crop.nutritionalValue != null}">
+                    <h4><i class="bi bi-heart-pulse me-2 text-success"></i>营养价值</h4>
+                    <p class="text-muted" style="line-height: 1.8; text-indent: 2em;" th:text="${crop.nutritionalValue}">
+                        营养价值介绍...
+                    </p>
+                </div>
+                
+                <div id="diseases" class="detail-section" th:if="${diseases != null and !diseases.isEmpty()}">
+                    <h4><i class="bi bi-bug me-2 text-success"></i>常见病害防治</h4>
+                    
+                    <div th:each="disease : ${diseases}" class="disease-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 th:text="${disease.name}">病害名称</h5>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-danger favorite-btn"
+                                        th:data-crop-id="${crop.id}" 
+                                        th:data-type="DISEASE"
+                                        th:data-target-id="${disease.id}">
+                                    <i class="bi bi-heart"></i> 收藏
+                                </button>
+                                <a th:href="@{/pdf/disease/{id}(id=${disease.id})}" 
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-2" th:if="${disease.alias != null}">
+                            <strong>别名：</strong><span th:text="${disease.alias}">别名</span>
+                        </p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-12" th:if="${disease.symptoms != null}">
+                                <h6 class="text-success"><i class="bi bi-thermometer-half me-1"></i>症状表现</h6>
+                                <p class="text-muted" th:text="${disease.symptoms}">症状描述...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${disease.pathogen != null}">
+                                <h6 class="text-success"><i class="bi bi-virus me-1"></i>病原</h6>
+                                <p class="text-muted" th:text="${disease.pathogen}">病原描述...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${disease.occurrencePattern != null}">
+                                <h6 class="text-success"><i class="bi bi-calendar3 me-1"></i>发病规律</h6>
+                                <p class="text-muted" th:text="${disease.occurrencePattern}">发病规律...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${disease.preventionMethods != null}">
+                                <h6 class="text-success"><i class="bi bi-shield-check me-1"></i>预防方法</h6>
+                                <p class="text-muted" th:text="${disease.preventionMethods}">预防方法...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${disease.greenControlMethods != null}">
+                                <h6 class="text-success"><i class="bi bi-leaf me-1"></i>绿色防控</h6>
+                                <p class="text-muted" th:text="${disease.greenControlMethods}">绿色防控方法...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="pests" class="detail-section" th:if="${pests != null and !pests.isEmpty()}">
+                    <h4><i class="bi bi-exclamation-triangle me-2 text-success"></i>常见虫害防治</h4>
+                    
+                    <div th:each="pest : ${pests}" class="pest-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 th:text="${pest.name}">虫害名称</h5>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-danger favorite-btn"
+                                        th:data-crop-id="${crop.id}" 
+                                        th:data-type="PEST"
+                                        th:data-target-id="${pest.id}">
+                                    <i class="bi bi-heart"></i> 收藏
+                                </button>
+                                <a th:href="@{/pdf/pest/{id}(id=${pest.id})}" 
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-2" th:if="${pest.alias != null or pest.scientificName != null}">
+                            <span th:if="${pest.alias != null}"><strong>别名：</strong><span th:text="${pest.alias}">别名</span></span>
+                            <span th:if="${pest.scientificName != null}" class="ms-3"><strong>学名：</strong><em th:text="${pest.scientificName}">学名</em></span>
+                        </p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6" th:if="${pest.appearance != null}">
+                                <h6 class="text-success"><i class="bi bi-eye me-1"></i>形态特征</h6>
+                                <p class="text-muted" th:text="${pest.appearance}">形态特征...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${pest.symptoms != null}">
+                                <h6 class="text-success"><i class="bi bi-thermometer-half me-1"></i>危害症状</h6>
+                                <p class="text-muted" th:text="${pest.symptoms}">危害症状...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${pest.occurrencePattern != null}">
+                                <h6 class="text-success"><i class="bi bi-calendar3 me-1"></i>发生规律</h6>
+                                <p class="text-muted" th:text="${pest.occurrencePattern}">发生规律...</p>
+                            </div>
+                            <div class="col-md-6" th:if="${pest.preventionMethods != null}">
+                                <h6 class="text-success"><i class="bi bi-shield-check me-1"></i>预防方法</h6>
+                                <p class="text-muted" th:text="${pest.preventionMethods}">预防方法...</p>
+                            </div>
+                            <div class="col-md-12" th:if="${pest.greenControlMethods != null}">
+                                <h6 class="text-success"><i class="bi bi-leaf me-1"></i>绿色防控</h6>
+                                <p class="text-muted" th:text="${pest.greenControlMethods}">绿色防控方法...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{layout::footer}"></footer>
+    
+    <th:block th:replace="~{layout::scripts}"></th:block>
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            $('.favorite-btn').click(function() {
+                var btn = $(this);
+                var cropId = btn.data('crop-id');
+                var type = btn.data('type');
+                var targetId = btn.data('target-id') || cropId;
+                
+                $.post('/favorite/toggle', {
+                    cropId: cropId,
+                    type: type,
+                    targetId: targetId,
+                    userId: 'anonymous'
+                }, function(response) {
+                    if (response.success) {
+                        if (response.isFavorite) {
+                            btn.addClass('active');
+                            if (type === 'CROP') {
+                                btn.html('<i class="bi bi-heart-fill me-2"></i>已收藏');
+                            } else {
+                                btn.html('<i class="bi bi-heart-fill"></i> 已收藏');
+                            }
+                        } else {
+                            btn.removeClass('active');
+                            if (type === 'CROP') {
+                                btn.html('<i class="bi bi-heart me-2"></i>收藏');
+                            } else {
+                                btn.html('<i class="bi bi-heart"></i> 收藏');
+                            }
+                        }
+                    }
+                });
+            });
+            
+            $('a[href^="#"]').on('click', function(event) {
+                var target = $(this.getAttribute('href'));
+                if (target.length) {
+                    event.preventDefault();
+                    $('html, body').stop().animate({
+                        scrollTop: target.offset().top - 80
+                    }, 500);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
