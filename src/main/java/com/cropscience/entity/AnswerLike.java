@@ -6,7 +6,9 @@ import java.time.LocalDateTime;
 
 @Data
 @Entity
-@Table(name = "answer_likes")
+@Table(name = "answer_likes", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_user_answer", columnNames = {"user_id", "answer_id"})
+})
 public class AnswerLike {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

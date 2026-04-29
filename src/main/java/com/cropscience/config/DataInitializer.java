@@ -7,7 +7,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -27,17 +28,34 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (categoryRepository.count() > 0) {
-            return;
+        if (categoryRepository.count() == 0) {
+            initCategories();
         }
         
-        initCategories();
-        Crop rice = initCrops();
-        initRegions(rice);
-        initQuizzes();
-        initBadges();
-        initWallpapers();
-        initQuestions();
+        if (cropRepository.count() == 0) {
+            initCrops();
+        }
+        
+        if (regionRepository.count() == 0) {
+            Crop rice = cropRepository.findByName("水稻").orElse(null);
+            initRegions(rice);
+        }
+        
+        if (quizRepository.count() == 0) {
+            initQuizzes();
+        }
+        
+        if (badgeRepository.count() == 0) {
+            initBadges();
+        }
+        
+        if (wallpaperRepository.count() == 0) {
+            initWallpapers();
+        }
+        
+        if (questionRepository.count() == 0) {
+            initQuestions();
+        }
     }
     
     private void initCategories() {
@@ -84,16 +102,14 @@ public class DataInitializer implements CommandLineRunner {
         categoryRepository.save(feed);
     }
     
-    private Crop initCrops() {
+    private void initCrops() {
         CropCategory grainCategory = categoryRepository.findByName("粮食作物").orElse(null);
         CropCategory vegetableCategory = categoryRepository.findByName("蔬菜作物").orElse(null);
         CropCategory fruitCategory = categoryRepository.findByName("水果作物").orElse(null);
         CropCategory oilCategory = categoryRepository.findByName("油料作物").orElse(null);
         
-        Crop rice = null;
-        
         if (grainCategory != null) {
-            rice = new Crop();
+            Crop rice = new Crop();
             rice.setName("水稻");
             rice.setScientificName("Oryza sativa");
             rice.setFamily("禾本科");
@@ -282,8 +298,6 @@ public class DataInitializer implements CommandLineRunner {
             peanut.setFavoriteCount(30);
             cropRepository.save(peanut);
         }
-        
-        return rice;
     }
     
     private void initRegions(Crop rice) {
@@ -362,27 +376,35 @@ public class DataInitializer implements CommandLineRunner {
         q1.setCorrectOptionIndex(0);
         q1.setExplanation("水稻（Oryza sativa）属于禾本科稻属，是重要的粮食作物之一。");
         q1.setPoints(10);
-        quizRepository.save(q1);
+        
+        List<QuizOption> options1 = new ArrayList<>();
         
         QuizOption o1_1 = new QuizOption();
         o1_1.setQuiz(q1);
         o1_1.setContent("禾本科");
         o1_1.setSortOrder(0);
+        options1.add(o1_1);
         
         QuizOption o1_2 = new QuizOption();
         o1_2.setQuiz(q1);
         o1_2.setContent("豆科");
         o1_2.setSortOrder(1);
+        options1.add(o1_2);
         
         QuizOption o1_3 = new QuizOption();
         o1_3.setQuiz(q1);
         o1_3.setContent("十字花科");
         o1_3.setSortOrder(2);
+        options1.add(o1_3);
         
         QuizOption o1_4 = new QuizOption();
         o1_4.setQuiz(q1);
         o1_4.setContent("茄科");
         o1_4.setSortOrder(3);
+        options1.add(o1_4);
+        
+        q1.setOptions(options1);
+        quizRepository.save(q1);
         
         Quiz q2 = new Quiz();
         q2.setType(Quiz.QuizType.KNOWLEDGE_QUESTION);
@@ -391,27 +413,35 @@ public class DataInitializer implements CommandLineRunner {
         q2.setCorrectOptionIndex(1);
         q2.setExplanation("番茄的主要食用部分是果实，而小麦、水稻、白菜的主要食用部分分别是种子、种子、叶球。");
         q2.setPoints(15);
-        quizRepository.save(q2);
+        
+        List<QuizOption> options2 = new ArrayList<>();
         
         QuizOption o2_1 = new QuizOption();
         o2_1.setQuiz(q2);
         o2_1.setContent("小麦");
         o2_1.setSortOrder(0);
+        options2.add(o2_1);
         
         QuizOption o2_2 = new QuizOption();
         o2_2.setQuiz(q2);
         o2_2.setContent("番茄");
         o2_2.setSortOrder(1);
+        options2.add(o2_2);
         
         QuizOption o2_3 = new QuizOption();
         o2_3.setQuiz(q2);
         o2_3.setContent("水稻");
         o2_3.setSortOrder(2);
+        options2.add(o2_3);
         
         QuizOption o2_4 = new QuizOption();
         o2_4.setQuiz(q2);
         o2_4.setContent("白菜");
         o2_4.setSortOrder(3);
+        options2.add(o2_4);
+        
+        q2.setOptions(options2);
+        quizRepository.save(q2);
         
         Quiz q3 = new Quiz();
         q3.setType(Quiz.QuizType.KNOWLEDGE_QUESTION);
@@ -420,27 +450,35 @@ public class DataInitializer implements CommandLineRunner {
         q3.setCorrectOptionIndex(2);
         q3.setExplanation("苹果炭疽病由胶孢炭疽菌引起，属于半知菌亚门真菌。主要危害果实，形成圆形凹陷病斑。");
         q3.setPoints(20);
-        quizRepository.save(q3);
+        
+        List<QuizOption> options3 = new ArrayList<>();
         
         QuizOption o3_1 = new QuizOption();
         o3_1.setQuiz(q3);
         o3_1.setContent("灰梨孢菌");
         o3_1.setSortOrder(0);
+        options3.add(o3_1);
         
         QuizOption o3_2 = new QuizOption();
         o3_2.setQuiz(q3);
         o3_2.setContent("烟草花叶病毒");
         o3_2.setSortOrder(1);
+        options3.add(o3_2);
         
         QuizOption o3_3 = new QuizOption();
         o3_3.setQuiz(q3);
         o3_3.setContent("胶孢炭疽菌");
         o3_3.setSortOrder(2);
+        options3.add(o3_3);
         
         QuizOption o3_4 = new QuizOption();
         o3_4.setQuiz(q3);
         o3_4.setContent("赤霉菌");
         o3_4.setSortOrder(3);
+        options3.add(o3_4);
+        
+        q3.setOptions(options3);
+        quizRepository.save(q3);
     }
     
     private void initBadges() {

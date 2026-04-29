@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.ArrayList;
 
 @Service
 @RequiredArgsConstructor
@@ -15,6 +16,7 @@ import java.util.Optional;
 public class QuizService {
     
     private final QuizRepository quizRepository;
+    private final QuizOptionRepository quizOptionRepository;
     private final UserScoreRepository userScoreRepository;
     private final UserQuizRecordRepository userQuizRecordRepository;
     private final BadgeRepository badgeRepository;
@@ -36,6 +38,64 @@ public class QuizService {
     
     public Optional<Quiz> getQuizById(Long id) {
         return quizRepository.findById(id);
+    }
+    
+    @Transactional
+    public Quiz createQuiz(Quiz quiz, List<QuizOption> options) {
+        if (options == null || options.isEmpty()) {
+            throw new IllegalArgumentException("题目必须至少有一个选项");
+        }
+        
+        for (int i = 0; i < options.size(); i++) {
+            QuizOption option = options.get(i);
+            option.setQuiz(quiz);
+            option.setSortOrder(i);
+        }
+        
+        quiz.setOptions(options);
+        return quizRepository.save(quiz);
+    }
+    
+    @Transactional
+    public Quiz updateQuiz(Quiz quiz, List<QuizOption> options) {
+        Quiz existingQuiz = quizRepository.findById(quiz.getId()).orElse(null);
+        if (existingQuiz == null) {
+            throw new IllegalArgumentException("题目不存在");
+        }
+        
+        quizOptionRepository.deleteByQuiz(existingQuiz);
+        existingQuiz.getOptions().clear();
+        
+        if (options != null && !options.isEmpty()) {
+            for (int i = 0; i < options.size(); i++) {
+                QuizOption option = options.get(i);
+                option.setQuiz(existingQuiz);
+                option.setSortOrder(i);
+                existingQuiz.getOptions().add(option);
+            }
+        }
+        
+        existingQuiz.setType(quiz.getType());
+        existingQuiz.setDifficulty(quiz.getDifficulty());
+        existingQuiz.setRelatedCrop(quiz.getRelatedCrop());
+        existingQuiz.setQuestion(quiz.getQuestion());
+        existingQuiz.setImageUrl(quiz.getImageUrl());
+        existingQuiz.setDescription(quiz.getDescription());
+        existingQuiz.setCorrectOptionIndex(quiz.getCorrectOptionIndex());
+        existingQuiz.setExplanation(quiz.getExplanation());
+        existingQuiz.setPoints(quiz.getPoints());
+        existingQuiz.setIsActive(quiz.getIsActive());
+        
+        return quizRepository.save(existingQuiz);
+    }
+    
+    @Transactional
+    public void deleteQuiz(Long quizId) {
+        quizRepository.deleteById(quizId);
+    }
+    
+    public List<QuizOption> getQuizOptions(Long quizId) {
+        return quizOptionRepository.findByQuizIdOrderBySortOrderAsc(quizId);
     }
     
     @Transactional

@@ -5,6 +5,7 @@ import com.cropscience.entity.QuestionLike;
 import com.cropscience.repository.QuestionLikeRepository;
 import com.cropscience.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,8 @@ public class QuestionService {
     
     private final QuestionRepository questionRepository;
     private final QuestionLikeRepository questionLikeRepository;
+    
+    private static final java.util.Set<String> ADMIN_USER_IDS = java.util.Set.of("admin", "administrator", "superuser");
     
     public Optional<Question> getQuestionById(Long id) {
         return questionRepository.findById(id);
@@ -65,19 +68,22 @@ public class QuestionService {
         }
         
         Question question = questionOpt.get();
-        boolean isLiked = questionLikeRepository.existsByUserIdAndQuestion(userId, question);
         
-        if (isLiked) {
-            questionLikeRepository.deleteByUserIdAndQuestion(userId, question);
-            questionRepository.decrementLikeCount(questionId);
-            return false;
-        } else {
+        try {
             QuestionLike like = new QuestionLike();
             like.setQuestion(question);
             like.setUserId(userId);
             questionLikeRepository.save(like);
             questionRepository.incrementLikeCount(questionId);
             return true;
+        } catch (DataIntegrityViolationException e) {
+            Optional<QuestionLike> existingLike = questionLikeRepository.findByUserIdAndQuestion(userId, question);
+            if (existingLike.isPresent()) {
+                questionLikeRepository.delete(existingLike.get());
+                questionRepository.decrementLikeCount(questionId);
+                return false;
+            }
+            return false;
         }
     }
     
@@ -86,8 +92,24 @@ public class QuestionService {
     }
     
     @Transactional
-    public void markAsResolved(Long questionId) {
-        questionRepository.markAsResolved(questionId);
+    public boolean markAsResolved(Long questionId, String userId) {
+        Optional<Question> questionOpt = questionRepository.findById(questionId);
+        if (questionOpt.isEmpty()) {
+            return false;
+        }
+        
+        Question question = questionOpt.get();
+        
+        if (question.getUserId().equals(userId) || isAdminUser(userId)) {
+            questionRepository.markAsResolved(questionId);
+            return true;
+        }
+        
+        return false;
+    }
+    
+    private boolean isAdminUser(String userId) {
+        return userId != null && ADMIN_USER_IDS.contains(userId.toLowerCase());
     }
     
     @Transactional
@@ -95,7 +117,7 @@ public class QuestionService {
         Optional<Question> questionOpt = questionRepository.findById(questionId);
         if (questionOpt.isPresent()) {
             Question question = questionOpt.get();
-            if (question.getUserId().equals(userId)) {
+            if (question.getUserId().equals(userId) || isAdminUser(userId)) {
                 questionRepository.delete(question);
             }
         }
