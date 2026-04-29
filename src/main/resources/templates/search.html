@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout::head('农作物科普系统 - 搜索结果')}"></head>
+<body>
+    <nav th:replace="~{layout::nav}"></nav>
+    
+    <div class="page-header">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 mb-3">
+                    <li class="breadcrumb-item"><a href="/" class="text-white">首页</a></li>
+                    <li class="breadcrumb-item active text-white-50" aria-current="page">搜索结果</li>
+                </ol>
+            </nav>
+            <h1 class="display-5"><i class="bi bi-search me-3"></i>搜索结果</h1>
+            <p class="lead mt-2" th:if="${keyword != null}">
+                搜索关键词: <span class="fw-bold" th:text="'\"' + ${keyword} + '\"'">关键词</span>
+                <span class="badge bg-white text-success ms-2" th:text="${resultCount} + ' 个结果'">0 个结果</span>
+            </p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="sidebar sticky-top" style="top: 80px;">
+                    <h5><i class="bi bi-filter me-2"></i>筛选条件</h5>
+                    
+                    <form action="/search" method="get" class="mt-3">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">关键词</label>
+                            <input type="text" class="form-control form-control-sm" name="keyword" 
+                                   th:value="${keyword}" placeholder="输入关键词...">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">季节</label>
+                            <select class="form-select form-select-sm" name="season">
+                                <option value="">全部季节</option>
+                                <option value="春季" th:selected="${selectedSeason == '春季'}">春季</option>
+                                <option value="夏季" th:selected="${selectedSeason == '夏季'}">夏季</option>
+                                <option value="秋季" th:selected="${selectedSeason == '秋季'}">秋季</option>
+                                <option value="冬季" th:selected="${selectedSeason == '冬季'}">冬季</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary-custom btn-sm w-100">
+                            <i class="bi bi-search me-1"></i>筛选
+                        </button>
+                    </form>
+                    
+                    <h5 class="mt-4"><i class="bi bi-fire me-2"></i>热门搜索</h5>
+                    <div th:if="${popularSearches != null and !popularSearches.isEmpty()}">
+                        <a th:each="search : ${popularSearches}" 
+                           th:href="@{/search(keyword=${search.keyword})}" 
+                           class="popular-search-item"
+                           th:text="${search.keyword}">关键词</a>
+                    </div>
+                    
+                    <h5 class="mt-4"><i class="bi bi-list-ul me-2"></i>作物分类</h5>
+                    <div class="list-group list-group-flush">
+                        <a th:each="cat : ${categories}" 
+                           th:href="@{/category/{id}(id=${cat.id})}" 
+                           class="list-group-item list-group-item-action border-0 px-0 py-2">
+                            <i class="bi bi-chevron-right me-2 text-success"></i>
+                            <span th:text="${cat.name}">分类</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-9">
+                <div th:if="${results != null and !results.isEmpty()}">
+                    <div class="alert alert-success" role="alert">
+                        <i class="bi bi-check-circle me-2"></i>
+                        共找到 <strong th:text="${resultCount}">0</strong> 个相关作物
+                    </div>
+                    
+                    <div class="row">
+                        <div th:each="crop, stat : ${results}" class="col-md-6 col-lg-4 mb-4">
+                            <div class="card crop-card h-100">
+                                <div class="position-relative">
+                                    <img th:src="${crop.imageUrl != null ? crop.imageUrl : 'https://picsum.photos/400/300?random=' + (stat.index + 40)}" 
+                                         class="card-img-top" 
+                                         th:alt="${crop.name}">
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <span class="badge bg-primary" th:if="${crop.category != null}">
+                                            <span th:text="${crop.category.name}">分类</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title" th:text="${crop.name}">作物名称</h5>
+                                    <p class="card-text text-muted small" th:if="${crop.scientificName != null}">
+                                        <span th:text="${crop.scientificName}">学名</span>
+                                    </p>
+                                    <p class="card-text text-muted small" th:if="${crop.family != null or crop.genus != null}">
+                                        <i class="bi bi-tag me-1"></i>
+                                        <span th:text="${(crop.family != null ? crop.family : '') + (crop.genus != null ? ' ' + crop.genus : '')}">科属</span>
+                                    </p>
+                                    <p class="card-text small" th:if="${crop.introduction != null}" 
+                                       th:text="${#strings.substring(crop.introduction, 0, #strings.min(60, #strings.length(crop.introduction)))} + '...'">
+                                        简介
+                                    </p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0">
+                                    <a th:href="@{/crop/{id}(id=${crop.id})}" class="btn btn-primary-custom btn-sm w-100">
+                                        查看详情
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${results == null or results.isEmpty()}">
+                    <div class="alert alert-info" role="alert" th:if="${keyword != null}">
+                        <i class="bi bi-info-circle me-2"></i>
+                        未找到与 "<span th:text="${keyword}">关键词</span>" 相关的作物
+                    </div>
+                    
+                    <div class="text-center py-5">
+                        <i class="bi bi-search" style="font-size: 4rem; color: #ccc;"></i>
+                        <h4 class="mt-3 text-muted">暂无搜索结果</h4>
+                        <p class="text-muted">请尝试其他关键词或浏览热门搜索</p>
+                        
+                        <div class="mt-4">
+                            <a href="/" class="btn btn-primary-custom me-2">
+                                <i class="bi bi-house me-1"></i>返回首页
+                            </a>
+                            <a href="/search/advanced" class="btn btn-outline-custom">
+                                <i class="bi bi-sliders me-1"></i>高级搜索
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{layout::footer}"></footer>
+    
+    <th:block th:replace="~{layout::scripts}"></th:block>
+</body>
+</html>
