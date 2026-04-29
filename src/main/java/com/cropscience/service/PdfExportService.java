@@ -3,7 +3,6 @@ package com.cropscience.service;
 import com.cropscience.entity.Crop;
 import com.cropscience.entity.Disease;
 import com.cropscience.entity.Pest;
-import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -11,7 +10,6 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import org.springframework.stereotype.Service;
@@ -22,7 +20,8 @@ import java.io.IOException;
 @Service
 public class PdfExportService {
     
-    private static final String FONT_PATH = "/fonts/simhei.ttf";
+    private static volatile PdfFont CHINESE_FONT;
+    private static final Object FONT_LOCK = new Object();
     
     public byte[] exportCropToPdf(Crop crop) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -328,11 +327,18 @@ public class PdfExportService {
     }
     
     private PdfFont getChineseFont() throws IOException {
-        try {
-            return PdfFontFactory.createFont("STSong-Light", "UniGB-UCS2-H", true);
-        } catch (Exception e) {
-            return PdfFontFactory.createFont();
+        if (CHINESE_FONT == null) {
+            synchronized (FONT_LOCK) {
+                if (CHINESE_FONT == null) {
+                    try {
+                        CHINESE_FONT = PdfFontFactory.createFont("STSong-Light", "UniGB-UCS2-H", true);
+                    } catch (Exception e) {
+                        CHINESE_FONT = PdfFontFactory.createFont();
+                    }
+                }
+            }
         }
+        return CHINESE_FONT;
     }
     
     private void addTableRow(Table table, String key, String value, PdfFont font) {

@@ -20,6 +20,9 @@ public class Crop {
     private String pinyin;
     private String pinyinFirstLetter;
     
+    @Column(length = 2000)
+    private String pinyinVariants;
+    
     private String scientificName;
     private String family;
     private String genus;

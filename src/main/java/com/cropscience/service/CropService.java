@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.StringJoiner;
 
 @Service
 @RequiredArgsConstructor
@@ -35,16 +37,22 @@ public class CropService {
     }
     
     public List<Crop> searchCrops(String keyword) {
-        String pinyinKeyword = pinyinService.getPinyin(keyword);
-        String firstLetter = pinyinService.getFirstLetter(keyword);
-        
         List<Crop> results = cropRepository.searchByKeyword(keyword);
+        
         if (results.isEmpty()) {
-            results = cropRepository.searchByKeyword(pinyinKeyword);
+            String pinyinKeyword = pinyinService.getPinyin(keyword);
+            if (!pinyinKeyword.equals(keyword)) {
+                results = cropRepository.searchByKeyword(pinyinKeyword);
+            }
         }
+        
         if (results.isEmpty()) {
-            results = cropRepository.searchByKeyword(firstLetter);
+            String firstLetter = pinyinService.getFirstLetter(keyword);
+            if (!firstLetter.equals(keyword) && !firstLetter.isEmpty()) {
+                results = cropRepository.searchByKeyword(firstLetter);
+            }
         }
+        
         return results;
     }
     
@@ -66,39 +74,45 @@ public class CropService {
     
     @Transactional
     public Crop saveCrop(Crop crop) {
-        crop.setPinyin(pinyinService.getPinyin(crop.getName()));
-        crop.setPinyinFirstLetter(pinyinService.getFirstLetter(crop.getName()));
+        crop.setPinyin(pinyinService.getPrimaryPinyin(crop.getName()));
+        crop.setPinyinFirstLetter(pinyinService.getPrimaryFirstLetter(crop.getName()));
+        
+        Set<String> allVariants = pinyinService.getAllSearchKeywords(crop.getName());
+        if (!allVariants.isEmpty()) {
+            StringJoiner sj = new StringJoiner(",");
+            for (String variant : allVariants) {
+                sj.add(variant);
+            }
+            crop.setPinyinVariants(sj.toString());
+        }
+        
         return cropRepository.save(crop);
     }
     
     @Transactional
     public void incrementViewCount(Long cropId) {
-        cropRepository.findById(cropId).ifPresent(crop -> {
-            crop.setViewCount(crop.getViewCount() + 1);
-            cropRepository.save(crop);
-        });
+        cropRepository.incrementViewCount(cropId);
     }
     
     @Transactional
     public void incrementFavoriteCount(Long cropId) {
-        cropRepository.findById(cropId).ifPresent(crop -> {
-            crop.setFavoriteCount(crop.getFavoriteCount() + 1);
-            cropRepository.save(crop);
-        });
+        cropRepository.incrementFavoriteCount(cropId);
     }
     
     @Transactional
     public void decrementFavoriteCount(Long cropId) {
-        cropRepository.findById(cropId).ifPresent(crop -> {
-            if (crop.getFavoriteCount() > 0) {
-                crop.setFavoriteCount(crop.getFavoriteCount() - 1);
-                cropRepository.save(crop);
-            }
-        });
+        cropRepository.decrementFavoriteCount(cropId);
+    }
+    
+    public boolean hasRelations(Long cropId) {
+        return cropRepository.hasRelations(cropId);
     }
     
     @Transactional
     public void deleteCrop(Long id) {
+        if (hasRelations(id)) {
+            throw new IllegalStateException("无法删除作物(ID: " + id + ")，存在关联的病虫害数据，请先删除关联数据。");
+        }
         cropRepository.deleteById(id);
     }
 }
