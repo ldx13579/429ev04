@@ -135,6 +135,8 @@ public class DataInitializer implements CommandLineRunner {
             riceBlast.setOccurrencePattern("病菌以菌丝体和分生孢子在病稻草和病谷上越冬。气温在25-28℃、高湿条件下有利于发病。氮肥过多、种植过密、长期深灌会加重发病。");
             riceBlast.setPreventionMethods("1. 选用抗病品种；2. 合理施肥，增施磷钾肥；3. 合理密植，改善田间通风透光条件；4. 及时处理病稻草。");
             riceBlast.setGreenControlMethods("1. 生物防治：使用春雷霉素、井冈霉素等生物农药；2. 加强田间管理，科学灌水；3. 利用稻瘟病拮抗菌进行防治。");
+            riceBlast.setFolkRemedies("【土法偏方1】大蒜汁防治：将大蒜捣烂，按1:10比例加水浸泡24小时，过滤后喷洒叶面，每7天喷一次，连喷2-3次。\n【土法偏方2】草木灰撒施：在发病初期，每亩撒施草木灰50-75公斤，可减轻病害发生。\n【土法偏方3】茶枯水灌根：将茶枯饼粉碎，加水浸泡3天，取滤液灌根，可增强植株抗病能力。");
+            riceBlast.setFolkRemedySources("南方稻区老农经验、民间种植手册");
             riceBlast.setSeverityLevel(3);
             diseaseRepository.save(riceBlast);
             
@@ -148,6 +150,8 @@ public class DataInitializer implements CommandLineRunner {
             riceBorer.setOccurrencePattern("以老熟幼虫在稻桩内越冬。成虫有趋光性，卵多产在叶片上部。幼虫孵化后从叶鞘蛀入茎内。");
             riceBorer.setPreventionMethods("1. 秋耕冬灌，消灭越冬虫源；2. 调整播种期，避开蚁螟盛孵期；3. 设置诱杀田。");
             riceBorer.setGreenControlMethods("1. 生物防治：释放赤眼蜂，使用苏云金杆菌等；2. 物理防治：灯光诱杀成虫；3. 性诱剂诱杀雄蛾。");
+            riceBorer.setFolkRemedies("【土法偏方1】烟秆水防治：将烟草茎秆切碎，加水煮沸30分钟，过滤后加少量洗衣粉喷洒，可杀卵和初孵幼虫。\n【土法偏方2】苦楝叶诱杀：将苦楝树叶切碎，撒入田间，可诱杀成虫。\n【土法偏方3】人工摘卵块：在螟蛾产卵盛期，人工摘除卵块和枯心苗，集中深埋处理。");
+            riceBorer.setFolkRemedySources("江浙地区老农经验、传统植保手册");
             riceBorer.setSeverityLevel(3);
             pestRepository.save(riceBorer);
             
@@ -212,6 +216,8 @@ public class DataInitializer implements CommandLineRunner {
             tomatoMosaic.setOccurrencePattern("病毒在病株残体、种子、杂草上越冬，通过蚜虫、汁液接触传播。高温干旱、蚜虫大发生时病害严重。");
             tomatoMosaic.setPreventionMethods("1. 选用抗病品种；2. 种子消毒处理；3. 及时防治蚜虫；4. 避免与茄科作物连作。");
             tomatoMosaic.setGreenControlMethods("1. 覆盖银灰色地膜驱蚜；2. 设置黄板诱杀蚜虫；3. 喷施弱毒疫苗进行免疫保护。");
+            tomatoMosaic.setFolkRemedies("【土法偏方1】牛奶喷洒：将鲜牛奶按1:10比例稀释，在发病初期喷洒叶片，可减轻病毒危害。\n【土法偏方2】辣椒水防治：取红辣椒500克，加水煮沸30分钟，过滤后加少量肥皂水喷洒，可驱杀蚜虫。\n【土法偏方3】高锰酸钾浸种：播种前用0.1%高锰酸钾溶液浸种30分钟，可杀灭种子表面病毒。");
+            tomatoMosaic.setFolkRemedySources("菜农经验总结、蔬菜种植论坛");
             tomatoMosaic.setSeverityLevel(2);
             diseaseRepository.save(tomatoMosaic);
             
@@ -259,6 +265,8 @@ public class DataInitializer implements CommandLineRunner {
             appleScab.setOccurrencePattern("病菌在病果、病枝上越冬。高温高湿有利于发病，果实成熟期发病最重。");
             appleScab.setPreventionMethods("1. 清除病源，冬季剪除病枝；2. 果实套袋保护；3. 合理修剪，改善通风透光条件。");
             appleScab.setGreenControlMethods("1. 使用生物农药如多抗霉素；2. 果园生草，改善生态环境；3. 增施有机肥，增强树势。");
+            appleScab.setFolkRemedies("【土法偏方1】大蒜泥涂抹：将大蒜捣成泥状，加少量水稀释，用棉签涂抹病斑，可抑制病菌扩散。\n【土法偏方2】食醋喷洒：将食醋按1:5比例稀释，在发病初期喷洒果实，可减轻病害。\n【土法偏方3】生石灰水刷干：冬季用生石灰水涂刷树干，可消灭越冬病菌。");
+            appleScab.setFolkRemedySources("果农经验、果树种植传统方法");
             appleScab.setSeverityLevel(2);
             diseaseRepository.save(appleScab);
             
@@ -345,6 +353,12 @@ public class DataInitializer implements CommandLineRunner {
             cr1.setRecommendedVarieties("籼稻、粳稻、杂交稻");
             cr1.setSowingPeriod("早稻：3-4月，晚稻：7-8月");
             cr1.setHarvestPeriod("早稻：7月，晚稻：11月");
+            cr1.setSowingMonths("3-4, 7-8");
+            cr1.setHistoricalYield(550.0);
+            cr1.setMarketPrice(2.8);
+            cr1.setWeatherFactorBase(1.0);
+            cr1.setYieldOptimisticFactor(1.2);
+            cr1.setYieldConservativeFactor(0.85);
             cr1.setCultivationNotes("选择排灌方便的稻田，合理密植，科学施肥");
             cr1.setClimateNotes("亚热带气候温暖湿润，非常适合水稻生长，注意雨季排水");
             cr1.setSoilNotes("红壤、黄壤pH值偏低，可适当施用石灰改良");
@@ -359,6 +373,12 @@ public class DataInitializer implements CommandLineRunner {
             cr2.setRecommendedVarieties("热带籼稻、糯稻");
             cr2.setSowingPeriod("全年可种，主要雨季开始时");
             cr2.setHarvestPeriod("播种后100-120天");
+            cr2.setSowingMonths("1-12");
+            cr2.setHistoricalYield(600.0);
+            cr2.setMarketPrice(2.6);
+            cr2.setWeatherFactorBase(0.95);
+            cr2.setYieldOptimisticFactor(1.15);
+            cr2.setYieldConservativeFactor(0.8);
             cr2.setCultivationNotes("可一年三熟，注意轮作换茬");
             cr2.setClimateNotes("高温多雨，病虫害风险较高，加强监测");
             cr2.setSoilNotes("砖红壤肥力较高，但注意保水保肥");

@@ -42,6 +42,12 @@ public class Pest {
     @Column(length = 2000)
     private String greenControlMethods;
     
+    @Column(length = 3000)
+    private String folkRemedies;
+    
+    @Column(length = 500)
+    private String folkRemedySources;
+    
     private Integer severityLevel;
     
     private LocalDateTime createdAt;

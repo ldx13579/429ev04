@@ -44,6 +44,18 @@ public class CropRegion {
     @Column(length = 2000)
     private String precautions;
     
+    private String sowingMonths;
+    
+    private Double historicalYield;
+    
+    private Double marketPrice;
+    
+    private Double weatherFactorBase;
+    
+    private Double yieldOptimisticFactor;
+    
+    private Double yieldConservativeFactor;
+    
     private Integer sortOrder;
     
     private LocalDateTime createdAt;
