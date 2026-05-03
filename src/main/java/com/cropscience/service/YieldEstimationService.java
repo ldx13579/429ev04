@@ -2,8 +2,10 @@ package com.cropscience.service;
 
 import com.cropscience.entity.Crop;
 import com.cropscience.entity.CropRegion;
+import com.cropscience.entity.CropVariety;
 import com.cropscience.repository.CropRegionRepository;
 import com.cropscience.repository.CropRepository;
+import com.cropscience.repository.CropVarietyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,7 @@ public class YieldEstimationService {
     
     private final CropRepository cropRepository;
     private final CropRegionRepository cropRegionRepository;
+    private final CropVarietyRepository cropVarietyRepository;
     
     private static final double DEFAULT_HISTORICAL_YIELD = 500.0;
     private static final double DEFAULT_MARKET_PRICE = 3.0;
@@ -25,14 +28,21 @@ public class YieldEstimationService {
     private static final double DEFAULT_OPTIMISTIC_FACTOR = 1.2;
     private static final double DEFAULT_CONSERVATIVE_FACTOR = 0.85;
     
+    private static final double DEFAULT_TEMP_SENSITIVITY = 0.30;
+    private static final double DEFAULT_RAIN_SENSITIVITY = 0.30;
+    private static final double DEFAULT_SUNLIGHT_SENSITIVITY = 0.20;
+    private static final double DEFAULT_WIND_SENSITIVITY = 0.20;
+    
     public YieldEstimation estimateYield(Long cropId, Long regionId, 
                                           double plantingAreaMu, String variety) {
-        return estimateYield(cropId, regionId, plantingAreaMu, variety, null, null);
+        return estimateYield(cropId, regionId, plantingAreaMu, variety, 
+                             null, null, null, null);
     }
     
     public YieldEstimation estimateYield(Long cropId, Long regionId,
                                           double plantingAreaMu, String variety,
-                                          Double temperatureDeviation, Double rainfallDeviation) {
+                                          Double temperatureDeviation, Double rainfallDeviation,
+                                          Double sunlightHoursDeviation, Double windSpeedDeviation) {
         
         Optional<Crop> cropOpt = cropRepository.findById(cropId);
         if (cropOpt.isEmpty()) {
@@ -48,6 +58,11 @@ public class YieldEstimationService {
         double weatherFactorBase = DEFAULT_WEATHER_FACTOR;
         double optimisticFactor = DEFAULT_OPTIMISTIC_FACTOR;
         double conservativeFactor = DEFAULT_CONSERVATIVE_FACTOR;
+        
+        double tempSensitivity = DEFAULT_TEMP_SENSITIVITY;
+        double rainSensitivity = DEFAULT_RAIN_SENSITIVITY;
+        double sunlightSensitivity = DEFAULT_SUNLIGHT_SENSITIVITY;
+        double windSensitivity = DEFAULT_WIND_SENSITIVITY;
         
         if (cropRegionOpt.isPresent()) {
             CropRegion cr = cropRegionOpt.get();
@@ -66,20 +81,34 @@ public class YieldEstimationService {
             if (cr.getYieldConservativeFactor() != null) {
                 conservativeFactor = cr.getYieldConservativeFactor();
             }
+            if (cr.getTemperatureSensitivity() != null) {
+                tempSensitivity = cr.getTemperatureSensitivity();
+            }
+            if (cr.getRainfallSensitivity() != null) {
+                rainSensitivity = cr.getRainfallSensitivity();
+            }
+            if (cr.getSunlightSensitivity() != null) {
+                sunlightSensitivity = cr.getSunlightSensitivity();
+            }
+            if (cr.getWindSpeedSensitivity() != null) {
+                windSensitivity = cr.getWindSpeedSensitivity();
+            }
         }
         
-        double dynamicWeatherFactor = calculateWeatherFactor(weatherFactorBase, 
-                                                               temperatureDeviation, 
-                                                               rainfallDeviation);
+        WeatherFactorInfo weatherInfo = calculateWeatherFactor(
+            weatherFactorBase,
+            tempSensitivity, rainSensitivity, sunlightSensitivity, windSensitivity,
+            temperatureDeviation, rainfallDeviation, sunlightHoursDeviation, windSpeedDeviation
+        );
         
         variety = (variety == null || variety.isEmpty()) ? "常规品种" : variety;
-        double varietyFactor = getVarietyFactor(variety);
+        VarietyFactorInfo varietyInfo = getVarietyFactor(cropId, variety);
         
-        double baseYieldPerMu = historicalYield * varietyFactor;
+        double baseYieldPerMu = historicalYield * varietyInfo.varietyFactor;
         
-        double optimisticYieldPerMu = baseYieldPerMu * optimisticFactor * dynamicWeatherFactor;
-        double normalYieldPerMu = baseYieldPerMu * dynamicWeatherFactor;
-        double conservativeYieldPerMu = baseYieldPerMu * conservativeFactor * dynamicWeatherFactor;
+        double optimisticYieldPerMu = baseYieldPerMu * optimisticFactor * weatherInfo.totalFactor;
+        double normalYieldPerMu = baseYieldPerMu * weatherInfo.totalFactor;
+        double conservativeYieldPerMu = baseYieldPerMu * conservativeFactor * weatherInfo.totalFactor;
         
         double optimisticTotalYield = optimisticYieldPerMu * plantingAreaMu;
         double normalTotalYield = normalYieldPerMu * plantingAreaMu;
@@ -124,7 +153,9 @@ public class YieldEstimationService {
             plantingAreaMu,
             historicalYield,
             marketPrice,
-            dynamicWeatherFactor,
+            weatherInfo.totalFactor,
+            weatherInfo,
+            varietyInfo,
             optimistic,
             normal,
             conservative
@@ -141,44 +172,173 @@ public class YieldEstimationService {
             .findFirst();
     }
     
-    private double calculateWeatherFactor(double baseFactor, 
-                                           Double temperatureDeviation, 
-                                           Double rainfallDeviation) {
-        double factor = baseFactor;
+    private WeatherFactorInfo calculateWeatherFactor(
+            double baseFactor,
+            double tempSensitivity, double rainSensitivity, 
+            double sunlightSensitivity, double windSensitivity,
+            Double temperatureDeviation, Double rainfallDeviation,
+            Double sunlightHoursDeviation, Double windSpeedDeviation) {
+        
+        double totalFactor = baseFactor;
+        StringBuilder factorDetail = new StringBuilder();
+        
+        double tempWeight = tempSensitivity / 
+            (tempSensitivity + rainSensitivity + sunlightSensitivity + windSensitivity);
+        double rainWeight = rainSensitivity / 
+            (tempSensitivity + rainSensitivity + sunlightSensitivity + windSensitivity);
+        double sunlightWeight = sunlightSensitivity / 
+            (tempSensitivity + rainSensitivity + sunlightSensitivity + windSensitivity);
+        double windWeight = windSensitivity / 
+            (tempSensitivity + rainSensitivity + sunlightSensitivity + windSensitivity);
         
         if (temperatureDeviation != null) {
-            if (temperatureDeviation > 5) {
-                factor *= 0.9;
-            } else if (temperatureDeviation < -5) {
-                factor *= 0.85;
-            } else if (Math.abs(temperatureDeviation) <= 2) {
-                factor *= 1.05;
+            double tempFactor = 1.0;
+            String tempImpact = "正常";
+            
+            if (temperatureDeviation > 8) {
+                tempFactor = 0.75;
+                tempImpact = "严重高温";
+            } else if (temperatureDeviation > 5) {
+                tempFactor = 0.88;
+                tempImpact = "高温";
+            } else if (temperatureDeviation > 2) {
+                tempFactor = 0.96;
+                tempImpact = "偏热";
+            } else if (temperatureDeviation >= -2) {
+                tempFactor = 1.02;
+                tempImpact = "适宜";
+            } else if (temperatureDeviation > -5) {
+                tempFactor = 0.95;
+                tempImpact = "偏冷";
+            } else if (temperatureDeviation > -8) {
+                tempFactor = 0.85;
+                tempImpact = "低温";
+            } else {
+                tempFactor = 0.70;
+                tempImpact = "严重低温";
             }
+            
+            totalFactor *= Math.pow(tempFactor, tempWeight);
+            factorDetail.append(String.format("温度偏差+%.1f℃，影响：%s(权重%.0f%%)；", 
+                                 temperatureDeviation, tempImpact, tempWeight * 100));
         }
         
         if (rainfallDeviation != null) {
-            if (rainfallDeviation > 30) {
-                factor *= 0.85;
-            } else if (rainfallDeviation < -30) {
-                factor *= 0.8;
-            } else if (Math.abs(rainfallDeviation) <= 10) {
-                factor *= 1.03;
+            double rainFactor = 1.0;
+            String rainImpact = "正常";
+            
+            if (rainfallDeviation > 50) {
+                rainFactor = 0.70;
+                rainImpact = "严重洪涝";
+            } else if (rainfallDeviation > 30) {
+                rainFactor = 0.85;
+                rainImpact = "多雨";
+            } else if (rainfallDeviation > 10) {
+                rainFactor = 0.95;
+                rainImpact = "偏多";
+            } else if (rainfallDeviation >= -10) {
+                rainFactor = 1.02;
+                rainImpact = "适宜";
+            } else if (rainfallDeviation > -30) {
+                rainFactor = 0.93;
+                rainImpact = "偏少";
+            } else if (rainfallDeviation > -50) {
+                rainFactor = 0.80;
+                rainImpact = "干旱";
+            } else {
+                rainFactor = 0.65;
+                rainImpact = "严重干旱";
             }
+            
+            totalFactor *= Math.pow(rainFactor, rainWeight);
+            factorDetail.append(String.format("降雨偏差+%.1f%%，影响：%s(权重%.0f%%)；", 
+                                 rainfallDeviation, rainImpact, rainWeight * 100));
         }
         
-        return Math.max(0.5, Math.min(1.5, factor));
+        if (sunlightHoursDeviation != null) {
+            double sunlightFactor = 1.0;
+            String sunlightImpact = "正常";
+            
+            if (sunlightHoursDeviation > 30) {
+                sunlightFactor = 1.08;
+                sunlightImpact = "光照充足";
+            } else if (sunlightHoursDeviation > 10) {
+                sunlightFactor = 1.04;
+                sunlightImpact = "光照偏多";
+            } else if (sunlightHoursDeviation >= -10) {
+                sunlightFactor = 1.0;
+                sunlightImpact = "适宜";
+            } else if (sunlightHoursDeviation > -30) {
+                sunlightFactor = 0.95;
+                sunlightImpact = "光照偏少";
+            } else {
+                sunlightFactor = 0.85;
+                sunlightImpact = "持续阴雨寡照";
+            }
+            
+            totalFactor *= Math.pow(sunlightFactor, sunlightWeight);
+            factorDetail.append(String.format("日照偏差+%.1f%%，影响：%s(权重%.0f%%)；", 
+                                 sunlightHoursDeviation, sunlightImpact, sunlightWeight * 100));
+        }
+        
+        if (windSpeedDeviation != null) {
+            double windFactor = 1.0;
+            String windImpact = "正常";
+            
+            if (windSpeedDeviation > 50) {
+                windFactor = 0.75;
+                windImpact = "大风灾害";
+            } else if (windSpeedDeviation > 30) {
+                windFactor = 0.90;
+                windImpact = "风力偏大";
+            } else if (windSpeedDeviation >= -10) {
+                windFactor = 1.0;
+                windImpact = "适宜";
+            } else if (windSpeedDeviation > -30) {
+                windFactor = 1.0;
+                windImpact = "无风";
+            } else {
+                windFactor = 1.0;
+                windImpact = "持续静风";
+            }
+            
+            totalFactor *= Math.pow(windFactor, windWeight);
+            factorDetail.append(String.format("风速偏差+%.1f%%，影响：%s(权重%.0f%%)", 
+                                 windSpeedDeviation, windImpact, windWeight * 100));
+        }
+        
+        totalFactor = Math.max(0.5, Math.min(1.5, totalFactor));
+        
+        return new WeatherFactorInfo(
+            totalFactor,
+            baseFactor,
+            tempSensitivity, rainSensitivity, sunlightSensitivity, windSensitivity,
+            temperatureDeviation, rainfallDeviation, sunlightHoursDeviation, windSpeedDeviation,
+            factorDetail.toString()
+        );
     }
     
-    private double getVarietyFactor(String variety) {
-        String lower = variety.toLowerCase();
-        if (lower.contains("杂交") || lower.contains("hybrid") || lower.contains("超级")) {
-            return 1.15;
-        } else if (lower.contains("优质") || lower.contains("改良")) {
-            return 1.1;
-        } else if (lower.contains("传统") || lower.contains("老品种")) {
-            return 0.9;
+    private VarietyFactorInfo getVarietyFactor(Long cropId, String varietyName) {
+        if (varietyName == null || varietyName.isEmpty()) {
+            return new VarietyFactorInfo(1.0, "常规品种", false, null);
         }
-        return 1.0;
+        
+        Optional<CropVariety> varietyOpt = cropVarietyRepository.findByCropIdAndVarietyName(
+            cropId, varietyName
+        );
+        
+        if (varietyOpt.isPresent()) {
+            CropVariety variety = varietyOpt.get();
+            double factor = variety.getEffectiveYieldFactor();
+            return new VarietyFactorInfo(
+                factor,
+                variety.getVarietyName(),
+                true,
+                variety.getVarietyType()
+            );
+        }
+        
+        return new VarietyFactorInfo(1.0, varietyName, false, null);
     }
     
     private YieldEstimation createDefaultEstimation(double plantingAreaMu, String cropName) {
@@ -208,7 +368,73 @@ public class YieldEstimationService {
         
         return new YieldEstimation(null, "未知品种", plantingAreaMu,
                                     DEFAULT_HISTORICAL_YIELD, DEFAULT_MARKET_PRICE, 1.0,
+                                    null, null,
                                     optimistic, normal, conservative);
+    }
+    
+    public static class WeatherFactorInfo {
+        private final double totalFactor;
+        private final double baseFactor;
+        private final double temperatureSensitivity;
+        private final double rainfallSensitivity;
+        private final double sunlightSensitivity;
+        private final double windSpeedSensitivity;
+        private final Double temperatureDeviation;
+        private final Double rainfallDeviation;
+        private final Double sunlightHoursDeviation;
+        private final Double windSpeedDeviation;
+        private final String factorDetail;
+        
+        public WeatherFactorInfo(double totalFactor, double baseFactor,
+                                  double temperatureSensitivity, double rainfallSensitivity,
+                                  double sunlightSensitivity, double windSpeedSensitivity,
+                                  Double temperatureDeviation, Double rainfallDeviation,
+                                  Double sunlightHoursDeviation, Double windSpeedDeviation,
+                                  String factorDetail) {
+            this.totalFactor = totalFactor;
+            this.baseFactor = baseFactor;
+            this.temperatureSensitivity = temperatureSensitivity;
+            this.rainfallSensitivity = rainfallSensitivity;
+            this.sunlightSensitivity = sunlightSensitivity;
+            this.windSpeedSensitivity = windSpeedSensitivity;
+            this.temperatureDeviation = temperatureDeviation;
+            this.rainfallDeviation = rainfallDeviation;
+            this.sunlightHoursDeviation = sunlightHoursDeviation;
+            this.windSpeedDeviation = windSpeedDeviation;
+            this.factorDetail = factorDetail;
+        }
+        
+        public double getTotalFactor() { return totalFactor; }
+        public double getBaseFactor() { return baseFactor; }
+        public double getTemperatureSensitivity() { return temperatureSensitivity; }
+        public double getRainfallSensitivity() { return rainfallSensitivity; }
+        public double getSunlightSensitivity() { return sunlightSensitivity; }
+        public double getWindSpeedSensitivity() { return windSpeedSensitivity; }
+        public Double getTemperatureDeviation() { return temperatureDeviation; }
+        public Double getRainfallDeviation() { return rainfallDeviation; }
+        public Double getSunlightHoursDeviation() { return sunlightHoursDeviation; }
+        public Double getWindSpeedDeviation() { return windSpeedDeviation; }
+        public String getFactorDetail() { return factorDetail; }
+    }
+    
+    public static class VarietyFactorInfo {
+        private final double varietyFactor;
+        private final String varietyName;
+        private final boolean foundInDatabase;
+        private final String varietyType;
+        
+        public VarietyFactorInfo(double varietyFactor, String varietyName,
+                                  boolean foundInDatabase, String varietyType) {
+            this.varietyFactor = varietyFactor;
+            this.varietyName = varietyName;
+            this.foundInDatabase = foundInDatabase;
+            this.varietyType = varietyType;
+        }
+        
+        public double getVarietyFactor() { return varietyFactor; }
+        public String getVarietyName() { return varietyName; }
+        public boolean isFoundInDatabase() { return foundInDatabase; }
+        public String getVarietyType() { return varietyType; }
     }
     
     public static class EstimateScenario {
@@ -272,6 +498,8 @@ public class YieldEstimationService {
         private final double historicalYield;
         private final double marketPrice;
         private final double weatherFactor;
+        private final WeatherFactorInfo weatherFactorInfo;
+        private final VarietyFactorInfo varietyFactorInfo;
         private final EstimateScenario optimistic;
         private final EstimateScenario normal;
         private final EstimateScenario conservative;
@@ -279,6 +507,8 @@ public class YieldEstimationService {
         
         public YieldEstimation(Crop crop, String variety, double plantingAreaMu,
                                 double historicalYield, double marketPrice, double weatherFactor,
+                                WeatherFactorInfo weatherFactorInfo,
+                                VarietyFactorInfo varietyFactorInfo,
                                 EstimateScenario optimistic, EstimateScenario normal,
                                 EstimateScenario conservative) {
             this.crop = crop;
@@ -287,6 +517,8 @@ public class YieldEstimationService {
             this.historicalYield = historicalYield;
             this.marketPrice = marketPrice;
             this.weatherFactor = weatherFactor;
+            this.weatherFactorInfo = weatherFactorInfo;
+            this.varietyFactorInfo = varietyFactorInfo;
             this.optimistic = optimistic;
             this.normal = normal;
             this.conservative = conservative;
@@ -299,6 +531,8 @@ public class YieldEstimationService {
         public double getHistoricalYield() { return historicalYield; }
         public double getMarketPrice() { return marketPrice; }
         public double getWeatherFactor() { return weatherFactor; }
+        public WeatherFactorInfo getWeatherFactorInfo() { return weatherFactorInfo; }
+        public VarietyFactorInfo getVarietyFactorInfo() { return varietyFactorInfo; }
         public EstimateScenario getOptimistic() { return optimistic; }
         public EstimateScenario getNormal() { return normal; }
         public EstimateScenario getConservative() { return conservative; }

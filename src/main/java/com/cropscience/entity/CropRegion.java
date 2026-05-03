@@ -56,6 +56,14 @@ public class CropRegion {
     
     private Double yieldConservativeFactor;
     
+    private Double temperatureSensitivity;
+    
+    private Double rainfallSensitivity;
+    
+    private Double sunlightSensitivity;
+    
+    private Double windSpeedSensitivity;
+    
     private Integer sortOrder;
     
     private LocalDateTime createdAt;
@@ -74,6 +82,13 @@ public class CropRegion {
         updatedAt = LocalDateTime.now();
         if (sortOrder == null) sortOrder = 0;
         if (suitability == null) suitability = SuitabilityLevel.SUITABLE;
+        if (weatherFactorBase == null) weatherFactorBase = 1.0;
+        if (yieldOptimisticFactor == null) yieldOptimisticFactor = 1.2;
+        if (yieldConservativeFactor == null) yieldConservativeFactor = 0.85;
+        if (temperatureSensitivity == null) temperatureSensitivity = 0.3;
+        if (rainfallSensitivity == null) rainfallSensitivity = 0.3;
+        if (sunlightSensitivity == null) sunlightSensitivity = 0.2;
+        if (windSpeedSensitivity == null) windSpeedSensitivity = 0.2;
     }
     
     @PreUpdate

@@ -24,6 +24,8 @@ public class DataInitializer implements CommandLineRunner {
     private final BadgeRepository badgeRepository;
     private final WallpaperRepository wallpaperRepository;
     private final QuestionRepository questionRepository;
+    private final CropVarietyRepository cropVarietyRepository;
+    private final AgriculturalReminderRepository agriculturalReminderRepository;
     
     @Override
     @Transactional
@@ -39,6 +41,14 @@ public class DataInitializer implements CommandLineRunner {
         if (regionRepository.count() == 0) {
             Crop rice = cropRepository.findByName("水稻").orElse(null);
             initRegions(rice);
+        }
+        
+        if (cropVarietyRepository.count() == 0) {
+            initCropVarieties();
+        }
+        
+        if (agriculturalReminderRepository.count() == 0) {
+            initAgriculturalReminders();
         }
         
         if (quizRepository.count() == 0) {
@@ -313,7 +323,10 @@ public class DataInitializer implements CommandLineRunner {
         tropical.setName("热带季风区");
         tropical.setCode("TROPICAL");
         tropical.setType(Region.RegionType.CLIMATE_ZONE);
-        tropical.setClimateZone("热带");
+        tropical.setClimateZone(Region.ClimateZone.TROPICAL);
+        tropical.setLatitudeZone(Region.LatitudeZone.LOW_LATITUDE);
+        tropical.setLatitude(20.0);
+        tropical.setLongitude(110.0);
         tropical.setAverageTemperature("年平均22-26℃");
         tropical.setAnnualRainfall("1500-2000mm");
         tropical.setSoilType("砖红壤、赤红壤");
@@ -325,7 +338,10 @@ public class DataInitializer implements CommandLineRunner {
         subtropical.setName("亚热带季风区");
         subtropical.setCode("SUBTROPICAL");
         subtropical.setType(Region.RegionType.CLIMATE_ZONE);
-        subtropical.setClimateZone("亚热带");
+        subtropical.setClimateZone(Region.ClimateZone.SUBTROPICAL);
+        subtropical.setLatitudeZone(Region.LatitudeZone.MID_LOW_LATITUDE);
+        subtropical.setLatitude(30.0);
+        subtropical.setLongitude(115.0);
         subtropical.setAverageTemperature("年平均15-22℃");
         subtropical.setAnnualRainfall("1000-1500mm");
         subtropical.setSoilType("红壤、黄壤");
@@ -337,7 +353,10 @@ public class DataInitializer implements CommandLineRunner {
         temperate.setName("温带季风区");
         temperate.setCode("TEMPERATE");
         temperate.setType(Region.RegionType.CLIMATE_ZONE);
-        temperate.setClimateZone("温带");
+        temperate.setClimateZone(Region.ClimateZone.TEMPERATE);
+        temperate.setLatitudeZone(Region.LatitudeZone.MID_LATITUDE);
+        temperate.setLatitude(40.0);
+        temperate.setLongitude(118.0);
         temperate.setAverageTemperature("年平均8-15℃");
         temperate.setAnnualRainfall("500-1000mm");
         temperate.setSoilType("褐土、棕壤");
@@ -359,6 +378,10 @@ public class DataInitializer implements CommandLineRunner {
             cr1.setWeatherFactorBase(1.0);
             cr1.setYieldOptimisticFactor(1.2);
             cr1.setYieldConservativeFactor(0.85);
+            cr1.setTemperatureSensitivity(0.35);
+            cr1.setRainfallSensitivity(0.35);
+            cr1.setSunlightSensitivity(0.18);
+            cr1.setWindSpeedSensitivity(0.12);
             cr1.setCultivationNotes("选择排灌方便的稻田，合理密植，科学施肥");
             cr1.setClimateNotes("亚热带气候温暖湿润，非常适合水稻生长，注意雨季排水");
             cr1.setSoilNotes("红壤、黄壤pH值偏低，可适当施用石灰改良");
@@ -379,6 +402,10 @@ public class DataInitializer implements CommandLineRunner {
             cr2.setWeatherFactorBase(0.95);
             cr2.setYieldOptimisticFactor(1.15);
             cr2.setYieldConservativeFactor(0.8);
+            cr2.setTemperatureSensitivity(0.25);
+            cr2.setRainfallSensitivity(0.40);
+            cr2.setSunlightSensitivity(0.20);
+            cr2.setWindSpeedSensitivity(0.15);
             cr2.setCultivationNotes("可一年三熟，注意轮作换茬");
             cr2.setClimateNotes("高温多雨，病虫害风险较高，加强监测");
             cr2.setSoilNotes("砖红壤肥力较高，但注意保水保肥");
@@ -651,5 +678,338 @@ public class DataInitializer implements CommandLineRunner {
         q3.setAnswerCount(3);
         q3.setIsResolved(true);
         questionRepository.save(q3);
+    }
+    
+    private void initCropVarieties() {
+        Crop rice = cropRepository.findByName("水稻").orElse(null);
+        Crop wheat = cropRepository.findByName("小麦").orElse(null);
+        Crop corn = cropRepository.findByName("玉米").orElse(null);
+        Crop tomato = cropRepository.findByName("番茄").orElse(null);
+        
+        if (rice != null) {
+            CropVariety v1 = new CropVariety();
+            v1.setCrop(rice);
+            v1.setVarietyName("超级杂交稻");
+            v1.setVarietyCode("SUPER_RICE_001");
+            v1.setVarietyType("HYBRID");
+            v1.setYieldFactor(1.25);
+            v1.setDiseaseResistanceFactor(1.1);
+            v1.setStressToleranceFactor(1.05);
+            v1.setQualityFactor(0.95);
+            v1.setMaturityDays(135);
+            v1.setOrigin("中国湖南");
+            v1.setDescription("超级杂交稻具有高产、抗逆性强等特点，是我国水稻主栽品种之一");
+            v1.setSuitableRegions("长江流域、华南地区");
+            v1.setCultivationPoints("合理密植，每亩1.8-2万穴，科学施肥");
+            v1.setIsRecommended(true);
+            v1.setSortOrder(1);
+            cropVarietyRepository.save(v1);
+            
+            CropVariety v2 = new CropVariety();
+            v2.setCrop(rice);
+            v2.setVarietyName("常规籼稻");
+            v2.setVarietyCode("CONV_RICE_001");
+            v2.setVarietyType("CONVENTIONAL");
+            v2.setYieldFactor(1.0);
+            v2.setDiseaseResistanceFactor(1.0);
+            v2.setStressToleranceFactor(1.0);
+            v2.setQualityFactor(1.05);
+            v2.setMaturityDays(125);
+            v2.setOrigin("中国南方");
+            v2.setDescription("传统籼稻品种，米质优良，口感好");
+            v2.setSuitableRegions("南方稻区");
+            v2.setCultivationPoints("留种种植，注意提纯复壮");
+            v2.setIsRecommended(true);
+            v2.setSortOrder(2);
+            cropVarietyRepository.save(v2);
+            
+            CropVariety v3 = new CropVariety();
+            v3.setCrop(rice);
+            v3.setVarietyName("传统粳稻");
+            v3.setVarietyCode("TRAD_RICE_001");
+            v3.setVarietyType("TRADITIONAL");
+            v3.setYieldFactor(0.92);
+            v3.setDiseaseResistanceFactor(0.95);
+            v3.setStressToleranceFactor(0.9);
+            v3.setQualityFactor(1.15);
+            v3.setMaturityDays(150);
+            v3.setOrigin("中国北方、江苏");
+            v3.setDescription("传统粳稻品种，米质软糯，香味浓郁");
+            v3.setSuitableRegions("北方稻区、高海拔地区");
+            v3.setCultivationPoints("生长期较长，注意防寒");
+            v3.setIsRecommended(false);
+            v3.setSortOrder(3);
+            cropVarietyRepository.save(v3);
+        }
+        
+        if (wheat != null) {
+            CropVariety v4 = new CropVariety();
+            v4.setCrop(wheat);
+            v4.setVarietyName("济麦22");
+            v4.setVarietyCode("WHEAT_001");
+            v4.setVarietyType("IMPROVED");
+            v4.setYieldFactor(1.1);
+            v4.setDiseaseResistanceFactor(1.08);
+            v4.setStressToleranceFactor(1.05);
+            v4.setQualityFactor(1.0);
+            v4.setMaturityDays(235);
+            v4.setOrigin("中国山东");
+            v4.setDescription("济麦22是高产稳产、抗逆性强的小麦品种");
+            v4.setSuitableRegions("黄淮海地区");
+            v4.setCultivationPoints("适宜播种期10月5-15日，每亩基本苗12-15万");
+            v4.setIsRecommended(true);
+            v4.setSortOrder(1);
+            cropVarietyRepository.save(v4);
+        }
+        
+        if (corn != null) {
+            CropVariety v5 = new CropVariety();
+            v5.setCrop(corn);
+            v5.setVarietyName("郑单958");
+            v5.setVarietyCode("CORN_001");
+            v5.setVarietyType("HYBRID");
+            v5.setYieldFactor(1.18);
+            v5.setDiseaseResistanceFactor(1.05);
+            v5.setStressToleranceFactor(1.1);
+            v5.setQualityFactor(1.0);
+            v5.setMaturityDays(96);
+            v5.setOrigin("中国河南");
+            v5.setDescription("郑单958是高产、稳产、适应性广的玉米杂交种");
+            v5.setSuitableRegions("黄淮海地区、东北春播区");
+            v5.setCultivationPoints("适宜密度每亩4000-4500株");
+            v5.setIsRecommended(true);
+            v5.setSortOrder(1);
+            cropVarietyRepository.save(v5);
+        }
+        
+        if (tomato != null) {
+            CropVariety v6 = new CropVariety();
+            v6.setCrop(tomato);
+            v6.setVarietyName("毛粉802");
+            v6.setVarietyCode("TOMATO_001");
+            v6.setVarietyType("HYBRID");
+            v6.setYieldFactor(1.15);
+            v6.setDiseaseResistanceFactor(1.1);
+            v6.setStressToleranceFactor(1.0);
+            v6.setQualityFactor(1.05);
+            v6.setMaturityDays(115);
+            v6.setOrigin("中国陕西");
+            v6.setDescription("毛粉802是高抗烟草花叶病毒的番茄品种");
+            v6.setSuitableRegions("全国各地保护地及露地");
+            v6.setCultivationPoints("注意整枝打杈，单干整枝");
+            v6.setIsRecommended(true);
+            v6.setSortOrder(1);
+            cropVarietyRepository.save(v6);
+        }
+    }
+    
+    private void initAgriculturalReminders() {
+        for (int month = 1; month <= 12; month++) {
+            createGeneralReminder(month);
+            createSubtropicalReminder(month);
+            createTropicalReminder(month);
+            createTemperateReminder(month);
+        }
+    }
+    
+    private void createGeneralReminder(int month) {
+        AgriculturalReminder ar = new AgriculturalReminder();
+        ar.setMonth(month);
+        ar.setSortOrder(1);
+        
+        switch (month) {
+            case 1:
+                ar.setContent("进入小寒大寒节气，全年最冷月份。注意农作物防寒保暖，做好越冬管理。");
+                ar.setKeyTasks("大棚保温、冬耕深翻、消灭越冬虫源、准备春播物资");
+                ar.setPestControl("检查越冬害虫，清理田园杂草残株");
+                ar.setWeatherNotes("注意寒潮、霜冻天气，做好防冻措施");
+                ar.setSowingCrops("大棚早春蔬菜、温室育苗");
+                ar.setHarvestingCrops("冬储蔬菜");
+                break;
+            case 2:
+                ar.setContent("立春雨水节气，气温开始回升。春耕准备工作开始，早春作物播种育苗。");
+                ar.setKeyTasks("早春播种育苗、大棚管理、春播准备、积肥造肥");
+                ar.setPestControl("开始防治蚜虫、红蜘蛛等早春害虫");
+                ar.setWeatherNotes("注意倒春寒，做好防寒保暖");
+                ar.setSowingCrops("早春蔬菜、春小麦、油菜");
+                ar.setHarvestingCrops("越冬蔬菜");
+                break;
+            case 3:
+                ar.setContent("惊蛰春分节气，万物复苏。春播大忙季节开始，露地作物播种。");
+                ar.setKeyTasks("春播大忙、整地施肥、播种定植、中耕除草");
+                ar.setPestControl("病虫害防治高峰期，注意蚜虫、地下害虫");
+                ar.setWeatherNotes("气温多变，注意倒春寒，做好排水防涝");
+                ar.setSowingCrops("春玉米、春大豆、早稻、春菜");
+                ar.setHarvestingCrops("越冬作物");
+                break;
+            case 4:
+                ar.setContent("清明谷雨节气，雨热同期。作物生长旺盛，加强田间管理。");
+                ar.setKeyTasks("田间管理、追肥浇水、中耕培土、病虫害防治");
+                ar.setPestControl("防治蚜虫、红蜘蛛、地下害虫、病害");
+                ar.setWeatherNotes("注意暴雨洪涝，做好排水工作");
+                ar.setSowingCrops("中晚稻、夏玉米、晚春蔬菜");
+                ar.setHarvestingCrops("早春蔬菜、冬小麦");
+                break;
+            case 5:
+                ar.setContent("立夏小满节气，气温显著升高。春夏作物生长旺季，加强水肥管理。");
+                ar.setKeyTasks("水肥管理、病虫害防治、除草松土、搭架整枝");
+                ar.setPestControl("病虫害高发期，综合防治各种病虫害");
+                ar.setWeatherNotes("高温高湿，注意防旱防涝");
+                ar.setSowingCrops("夏播作物、秋菜育苗");
+                ar.setHarvestingCrops("早熟蔬菜、冬小麦");
+                break;
+            case 6:
+                ar.setContent("芒种夏至节气，夏收夏种。三夏大忙，抢收抢种。");
+                ar.setKeyTasks("夏收夏种、抢收抢种、田间管理、防灾减灾");
+                ar.setPestControl("病虫害防治、种子消毒处理");
+                ar.setWeatherNotes("注意暴雨洪涝、高温干旱");
+                ar.setSowingCrops("夏播作物、晚稻");
+                ar.setHarvestingCrops("冬小麦、油菜、早熟作物");
+                break;
+            case 7:
+                ar.setContent("小暑大暑节气，全年最热月份。高温多雨，作物生长关键期。");
+                ar.setKeyTasks("高温管理、遮阳降温、抗旱保苗、病虫害防治");
+                ar.setPestControl("高温高湿易发病虫害，加强监测防治");
+                ar.setWeatherNotes("高温酷暑，注意防旱防涝、台风暴雨");
+                ar.setSowingCrops("秋菜播种育苗、晚播作物");
+                ar.setHarvestingCrops("早稻、夏玉米");
+                break;
+            case 8:
+                ar.setContent("立秋处暑节气，气温开始下降。秋播秋种大忙季节。");
+                ar.setKeyTasks("秋播秋种、田间管理、抗旱保苗、病虫害防治");
+                ar.setPestControl("继续防治病虫害，注意钻心虫、夜蛾");
+                ar.setWeatherNotes("注意秋旱、暴雨洪涝");
+                ar.setSowingCrops("冬小麦、油菜、秋菜");
+                ar.setHarvestingCrops("中稻、夏玉米、夏播作物");
+                break;
+            case 9:
+                ar.setContent("白露秋分节气，秋高气爽。秋收秋种，收获季节。");
+                ar.setKeyTasks("秋收秋种、播种越冬作物、田间管理、病虫害防治");
+                ar.setPestControl("防治后期病虫害，注意地下害虫");
+                ar.setWeatherNotes("注意秋旱、初霜冻");
+                ar.setSowingCrops("冬小麦、油菜、越冬蔬菜");
+                ar.setHarvestingCrops("中晚稻、玉米、大豆、花生");
+                break;
+            case 10:
+                ar.setContent("寒露霜降节气，气温进一步下降。秋收秋种后期，越冬作物定植。");
+                ar.setKeyTasks("秋收扫尾、越冬作物定植、施基肥、田间管理");
+                ar.setPestControl("清理田园，消灭越冬虫源");
+                ar.setWeatherNotes("注意初霜、寒潮降温");
+                ar.setSowingCrops("越冬蔬菜、晚播冬小麦");
+                ar.setHarvestingCrops("晚稻、薯类、晚秋作物");
+                break;
+            case 11:
+                ar.setContent("立冬小雪节气，进入冬季。越冬作物管理，大棚保温。");
+                ar.setKeyTasks("越冬管理、大棚保温、冬耕深翻、积肥造肥");
+                ar.setPestControl("清理田园，消灭越冬病虫害");
+                ar.setWeatherNotes("注意寒潮、初雪、冰冻");
+                ar.setSowingCrops("大棚蔬菜、温室育苗");
+                ar.setHarvestingCrops("晚熟作物、冬储蔬菜");
+                break;
+            case 12:
+                ar.setContent("大雪冬至节气，冬季最冷时期。越冬作物休眠，做好防冻。");
+                ar.setKeyTasks("越冬防冻、大棚管理、冬耕深翻、总结规划");
+                ar.setPestControl("检查越冬害虫，做好冬防");
+                ar.setWeatherNotes("注意寒潮、冰冻、大雪");
+                ar.setSowingCrops("温室育苗、大棚早春蔬菜");
+                ar.setHarvestingCrops("大棚蔬菜、冬储蔬菜");
+                break;
+        }
+        
+        agriculturalReminderRepository.save(ar);
+    }
+    
+    private void createSubtropicalReminder(int month) {
+        AgriculturalReminder ar = new AgriculturalReminder();
+        ar.setClimateZone(Region.ClimateZone.SUBTROPICAL);
+        ar.setMonth(month);
+        ar.setSortOrder(2);
+        
+        switch (month) {
+            case 3:
+                ar.setContent("亚热带地区早稻开始播种育秧，注意防寒保暖。");
+                ar.setKeyTasks("早稻育秧、春播作物、大棚管理");
+                ar.setSowingCrops("早稻、春玉米、春大豆");
+                break;
+            case 4:
+                ar.setContent("亚热带地区早稻移栽，双季稻生产开始。");
+                ar.setKeyTasks("早稻移栽、田间管理、病虫害防治");
+                break;
+            case 7:
+                ar.setContent("亚热带地区早稻收获，晚稻插秧。");
+                ar.setKeyTasks("早稻收获、晚稻插秧、夏收夏种");
+                ar.setHarvestingCrops("早稻");
+                ar.setSowingCrops("晚稻");
+                break;
+            case 10:
+                ar.setContent("亚热带地区晚稻收获，秋播作物播种。");
+                ar.setKeyTasks("晚稻收获、油菜播种、冬小麦播种");
+                ar.setHarvestingCrops("晚稻");
+                ar.setSowingCrops("油菜、冬小麦");
+                break;
+        }
+        
+        if (ar.getContent() != null) {
+            agriculturalReminderRepository.save(ar);
+        }
+    }
+    
+    private void createTropicalReminder(int month) {
+        AgriculturalReminder ar = new AgriculturalReminder();
+        ar.setClimateZone(Region.ClimateZone.TROPICAL);
+        ar.setMonth(month);
+        ar.setSortOrder(2);
+        
+        switch (month) {
+            case 1:
+            case 2:
+                ar.setContent("热带地区全年可种，冬季是主要种植季节。");
+                ar.setKeyTasks("作物种植、田间管理、病虫害防治");
+                ar.setSowingCrops("水稻、热带经济作物");
+                break;
+            case 7:
+            case 8:
+            case 9:
+                ar.setContent("热带地区雨季，注意排水防涝，台风防护。");
+                ar.setKeyTasks("排水防涝、台风防护、病虫害防治");
+                ar.setWeatherNotes("注意台风、暴雨洪涝");
+                break;
+        }
+        
+        if (ar.getContent() != null) {
+            agriculturalReminderRepository.save(ar);
+        }
+    }
+    
+    private void createTemperateReminder(int month) {
+        AgriculturalReminder ar = new AgriculturalReminder();
+        ar.setClimateZone(Region.ClimateZone.TEMPERATE);
+        ar.setMonth(month);
+        ar.setSortOrder(2);
+        
+        switch (month) {
+            case 10:
+            case 11:
+                ar.setContent("温带地区冬小麦播种，注意适时播种。");
+                ar.setKeyTasks("冬小麦播种、油菜播种、秋耕");
+                ar.setSowingCrops("冬小麦、油菜");
+                break;
+            case 4:
+            case 5:
+                ar.setContent("温带地区春播大忙，春玉米、春大豆播种。");
+                ar.setKeyTasks("春播、田间管理、病虫害防治");
+                ar.setSowingCrops("春玉米、春大豆、春小麦");
+                break;
+            case 9:
+            case 10:
+                ar.setContent("温带地区秋收季节，玉米、大豆、花生收获。");
+                ar.setKeyTasks("秋收、秋耕、秋播准备");
+                ar.setHarvestingCrops("玉米、大豆、花生、谷子");
+                break;
+        }
+        
+        if (ar.getContent() != null) {
+            agriculturalReminderRepository.save(ar);
+        }
     }
 }
