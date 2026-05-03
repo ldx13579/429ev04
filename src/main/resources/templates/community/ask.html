@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">我要提问 - 农作物科普系统</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="container mt-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">首页</a></li>
+                    <li class="breadcrumb-item"><a href="/community">问答社区</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">我要提问</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 offset-md-2">
+                    <div class="detail-section">
+                        <h3 class="mb-4"><i class="bi bi-pencil-square me-2"></i>发布问题</h3>
+                        
+                        <form id="askForm">
+                            <div class="mb-3">
+                                <label for="userName" class="form-label">你的昵称</label>
+                                <input type="text" class="form-control" id="userName" 
+                                       placeholder="输入你的昵称（可选）">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="questionType" class="form-label">问题类型</label>
+                                <select class="form-select" id="questionType">
+                                    <option value="PLANTING_ISSUE">种植问题</option>
+                                    <option value="VARIETY_IDENTIFICATION">品种鉴别</option>
+                                    <option value="DISEASE_DIAGNOSIS">病害诊断</option>
+                                    <option value="PEST_CONTROL">虫害防治</option>
+                                    <option value="OTHER">其他问题</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="title" class="form-label">问题标题 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="title" 
+                                       placeholder="请简要描述你的问题（10-100字）">
+                                <div class="form-text">好的标题能让更多人看到你的问题</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="content" class="form-label">问题详情 <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="content" rows="8" 
+                                          placeholder="请详细描述你的问题，包括：
+1. 作物品种（如：水稻、番茄等）
+2. 具体症状（如：叶片发黄、生长缓慢等）
+3. 种植环境（如：土壤类型、气候条件等）
+4. 已经采取的措施
+"></textarea>
+                                <div class="form-text">详细的描述有助于获得更准确的回答</div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="agreeTerms" checked>
+                                    <label class="form-check-label" for="agreeTerms">
+                                        我同意社区规范，确保问题内容合法合规
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                                    <i class="bi bi-arrow-left me-1"></i>取消
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-send me-1"></i>发布问题
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="sidebar mt-4">
+                        <h5><i class="bi bi-lightbulb me-2"></i>提问须知</h5>
+                        <ul class="list-unstyled text-muted small">
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>清晰的标题：</strong>用一句话概括你的问题
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>详细的描述：</strong>包含作物品种、症状、环境等信息
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>选择正确类型：</strong>便于专家和用户快速定位
+                            </li>
+                            <li class="py-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                <strong>礼貌交流：</strong>尊重他人的回答和建议
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+        <script>
+            document.getElementById('askForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('title').value.trim();
+                const content = document.getElementById('content').value.trim();
+                const userName = document.getElementById('userName').value.trim() || '匿名用户';
+                const questionType = document.getElementById('questionType').value;
+                
+                if (!title) {
+                    alert('请输入问题标题');
+                    return;
+                }
+                
+                if (title.length < 5) {
+                    alert('问题标题至少需要5个字符');
+                    return;
+                }
+                
+                if (title.length > 100) {
+                    alert('问题标题不能超过100个字符');
+                    return;
+                }
+                
+                if (!content) {
+                    alert('请输入问题详情');
+                    return;
+                }
+                
+                if (content.length < 10) {
+                    alert('问题详情至少需要10个字符，请详细描述你的问题');
+                    return;
+                }
+                
+                if (!document.getElementById('agreeTerms').checked) {
+                    alert('请同意社区规范');
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('title', title);
+                formData.append('content', content);
+                formData.append('userName', userName);
+                formData.append('type', questionType);
+                
+                fetch('/community/ask', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('问题发布成功！');
+                        window.location.href = '/community/' + data.questionId;
+                    } else {
+                        alert('发布失败：' + data.message);
+                    }
+                });
+            });
+        </script>
+    </th:block>
+</body>
+</html>

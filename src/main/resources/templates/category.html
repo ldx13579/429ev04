@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout::head('农作物科普系统 - ' + ${category.name})}"></head>
+<body>
+    <nav th:replace="~{layout::nav}"></nav>
+    
+    <div class="page-header">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 mb-3">
+                    <li class="breadcrumb-item"><a href="/" class="text-white">首页</a></li>
+                    <li class="breadcrumb-item active text-white-50" aria-current="page" th:text="${category.name}">分类</li>
+                </ol>
+            </nav>
+            <h1 class="display-5"><i class="bi bi-grid-3x3-gap-fill me-3"></i><span th:text="${category.name}">分类名称</span></h1>
+            <p class="lead mt-2" th:text="${category.description}">分类描述</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="sidebar sticky-top" style="top: 80px;">
+                    <h5><i class="bi bi-list-ul me-2"></i>作物分类</h5>
+                    <div class="list-group">
+                        <a th:each="cat : ${categories}" 
+                           th:href="@{/category/{id}(id=${cat.id})}" 
+                           class="list-group-item list-group-item-action"
+                           th:classappend="${cat.id == category.id ? 'active' : ''}">
+                            <i class="bi" th:classappend="${cat.icon != null ? cat.icon : 'bi-flower1'}"></i>
+                            <span class="ms-2" th:text="${cat.name}">分类</span>
+                        </a>
+                    </div>
+                    
+                    <h5 class="mt-4"><i class="bi bi-fire me-2"></i>热门搜索</h5>
+                    <div th:if="${popularSearches != null and !popularSearches.isEmpty()}">
+                        <a th:each="search : ${popularSearches}" 
+                           th:href="@{/search(keyword=${search.keyword})}" 
+                           class="popular-search-item"
+                           th:text="${search.keyword}">关键词</a>
+                    </div>
+                    <div th:if="${popularSearches == null or popularSearches.isEmpty()}" class="text-muted small">
+                        暂无热门搜索
+                    </div>
+                    
+                    <h5 class="mt-4"><i class="bi bi-calendar me-2"></i>按季节筛选</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/search?season=春季" class="btn btn-outline-custom btn-sm">春季</a>
+                        <a href="/search?season=夏季" class="btn btn-outline-custom btn-sm">夏季</a>
+                        <a href="/search?season=秋季" class="btn btn-outline-custom btn-sm">秋季</a>
+                        <a href="/search?season=冬季" class="btn btn-outline-custom btn-sm">冬季</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>
+                        <i class="bi bi-flower1 me-2 text-success"></i>
+                        作物列表 (<span th:text="${#lists.size(crops)}">0</span> 种)
+                    </h4>
+                </div>
+                
+                <div th:if="${crops != null and !crops.isEmpty()}" class="row">
+                    <div th:each="crop, stat : ${crops}" class="col-md-6 col-lg-4 mb-4">
+                        <div class="card crop-card h-100">
+                            <div class="position-relative">
+                                <img th:src="${crop.imageUrl != null ? crop.imageUrl : 'https://picsum.photos/400/300?random=' + (stat.index + 20)}" 
+                                     class="card-img-top" 
+                                     th:alt="${crop.name}">
+                                <div class="position-absolute top-0 end-0 m-2 d-flex gap-1">
+                                    <span class="badge bg-success" th:if="${crop.viewCount != null and crop.viewCount > 0}">
+                                        <i class="bi bi-eye"></i> <span th:text="${crop.viewCount}">0</span>
+                                    </span>
+                                    <span class="badge bg-danger" th:if="${crop.favoriteCount != null and crop.favoriteCount > 0}">
+                                        <i class="bi bi-heart"></i> <span th:text="${crop.favoriteCount}">0</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title mb-1" th:text="${crop.name}">作物名称</h5>
+                                    <span class="badge bg-light text-success" th:if="${crop.pinyinFirstLetter != null}">
+                                        <span th:text="${crop.pinyinFirstLetter}">拼音</span>
+                                    </span>
+                                </div>
+                                <p class="card-text text-muted small mb-2" th:if="${crop.scientificName != null}">
+                                    <span th:text="${crop.scientificName}">学名</span>
+                                </p>
+                                <p class="card-text text-muted small mb-2" th:if="${crop.family != null or crop.genus != null}">
+                                    <i class="bi bi-tag me-1"></i>
+                                    <span th:text="${(crop.family != null ? crop.family : '') + (crop.genus != null ? ' ' + crop.genus : '')}">科属</span>
+                                </p>
+                                <p class="card-text text-muted small mb-2" th:if="${crop.growthCycle != null}">
+                                    <i class="bi bi-clock-history me-1"></i>
+                                    <span th:text="${crop.growthCycle}">生长周期</span>
+                                    <span th:if="${crop.growthDays != null}">(<span th:text="${crop.growthDays}">0</span>天)</span>
+                                </p>
+                                <p class="card-text small" th:if="${crop.introduction != null}" 
+                                   th:text="${#strings.substring(crop.introduction, 0, #strings.min(80, #strings.length(crop.introduction)))} + '...'">
+                                    简介
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0 d-flex gap-2">
+                                <a th:href="@{/crop/{id}(id=${crop.id})}" class="btn btn-primary-custom btn-sm flex-grow-1">
+                                    <i class="bi bi-info-circle me-1"></i>查看详情
+                                </a>
+                                <button type="button" class="btn btn-outline-custom btn-sm favorite-btn"
+                                        th:data-crop-id="${crop.id}" th:data-type="CROP">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${crops == null or crops.isEmpty()}" class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                    <h4 class="mt-3 text-muted">该分类暂无作物数据</h4>
+                    <p class="text-muted">请稍后查看或浏览其他分类</p>
+                    <a href="/" class="btn btn-primary-custom mt-2">返回首页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{layout::footer}"></footer>
+    
+    <th:block th:replace="~{layout::scripts}"></th:block>
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            $('.favorite-btn').click(function() {
+                var btn = $(this);
+                var cropId = btn.data('crop-id');
+                var type = btn.data('type');
+                
+                $.post('/favorite/toggle', {
+                    cropId: cropId,
+                    type: type,
+                    userId: 'anonymous'
+                }, function(response) {
+                    if (response.success) {
+                        if (response.isFavorite) {
+                            btn.addClass('active');
+                            btn.html('<i class="bi bi-heart-fill"></i>');
+                        } else {
+                            btn.removeClass('active');
+                            btn.html('<i class="bi bi-heart"></i>');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title=~{::title}, content=~{::mainContent}, scripts=~{::customScripts})}">
+<head>
+    <title th:fragment="title">互动测试 - 农作物科普系统</title>
+</head>
+<body>
+    <th:block th:fragment="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1><i class="bi bi-trophy me-3"></i>互动测试与积分</h1>
+                <p class="mt-2">测试你的农作物知识，赚取积分，解锁精美徽章和壁纸</p>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="detail-section mb-4">
+                        <h4 class="mb-4"><i class="bi bi-play-circle me-2"></i>开始测试</h4>
+                        
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <a href="/quiz/play?difficulty=EASY" class="text-decoration-none">
+                                    <div class="card border-0 shadow-sm text-center p-4 h-100">
+                                        <div class="mb-3">
+                                            <div class="rounded-circle bg-success bg-opacity-10 p-4 mx-auto d-inline-block">
+                                                <i class="bi bi-emoji-smile text-success fs-2"></i>
+                                            </div>
+                                        </div>
+                                        <h5 class="text-success">简单模式</h5>
+                                        <p class="text-muted small">适合初学者的基础题目</p>
+                                        <span class="badge bg-success">+10分/题</span>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <a href="/quiz/play?difficulty=MEDIUM" class="text-decoration-none">
+                                    <div class="card border-0 shadow-sm text-center p-4 h-100">
+                                        <div class="mb-3">
+                                            <div class="rounded-circle bg-primary bg-opacity-10 p-4 mx-auto d-inline-block">
+                                                <i class="bi bi-emoji-neutral text-primary fs-2"></i>
+                                            </div>
+                                        </div>
+                                        <h5 class="text-primary">中等模式</h5>
+                                        <p class="text-muted small">需要一定基础的进阶题目</p>
+                                        <span class="badge bg-primary">+15分/题</span>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <a href="/quiz/play?difficulty=HARD" class="text-decoration-none">
+                                    <div class="card border-0 shadow-sm text-center p-4 h-100">
+                                        <div class="mb-3">
+                                            <div class="rounded-circle bg-danger bg-opacity-10 p-4 mx-auto d-inline-block">
+                                                <i class="bi bi-emoji-dizzy text-danger fs-2"></i>
+                                            </div>
+                                        </div>
+                                        <h5 class="text-danger">困难模式</h5>
+                                        <p class="text-muted small">考验真功夫的专家级题目</p>
+                                        <span class="badge bg-danger">+20分/题</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="/quiz/play" class="btn btn-success btn-lg">
+                                <i class="bi bi-shuffle me-2"></i>随机挑战
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section mb-4">
+                        <h4 class="mb-4"><i class="bi bi-award me-2"></i>徽章收集</h4>
+                        
+                        <div th:if="${badges != null and #lists.size(badges) > 0}">
+                            <div class="row g-3">
+                                <div th:each="badge : ${badges}" class="col-md-3">
+                                    <div class="card border-0 shadow-sm text-center p-3 h-100"
+                                         th:classappend="${userBadges != null and #lists.contains(userBadges, badge.id)} ? '' : 'opacity-50'">
+                                        <div class="mb-2">
+                                            <i class="bi" th:classappend="${badge.icon}" 
+                                               th:style="'font-size: 2rem; color: ' + (badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.LEGENDARY ? '#ffd700' : 
+                                                         badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.EPIC ? '#9c27b0' : 
+                                                         badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.RARE ? '#2196f3' : 
+                                                         badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.UNCOMMON ? '#4caf50' : '#9e9e9e')"></i>
+                                        </div>
+                                        <h6 class="mb-1" th:text="${badge.name}">徽章名称</h6>
+                                        <span class="badge" 
+                                              th:classappend="${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.LEGENDARY} ? 'bg-warning text-dark' : 
+                                                               ${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.EPIC} ? 'bg-purple' : 
+                                                               ${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.RARE} ? 'bg-primary' : 
+                                                               ${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.UNCOMMON} ? 'bg-success' : 'bg-secondary'">
+                                            <span th:if="${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.LEGENDARY}">传说</span>
+                                            <span th:if="${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.EPIC}">史诗</span>
+                                            <span th:if="${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.RARE}">稀有</span>
+                                            <span th:if="${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.UNCOMMON}">罕见</span>
+                                            <span th:if="${badge.rarity == T(com.cropscience.entity.Badge).BadgeRarity.COMMON}">普通</span>
+                                        </span>
+                                        <p class="text-muted small mt-2 mb-0" th:text="${badge.description}">描述</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="/quiz/badges" class="btn btn-outline-custom">
+                                <i class="bi bi-arrow-right me-2"></i>查看全部徽章
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4 class="mb-4"><i class="bi bi-image me-2"></i>壁纸兑换</h4>
+                        
+                        <div th:if="${wallpapers != null and #lists.size(wallpapers) > 0}">
+                            <div class="row g-3">
+                                <div th:each="wallpaper : ${wallpapers}" class="col-md-4">
+                                    <div class="card border-0 shadow-sm overflow-hidden">
+                                        <img th:src="${wallpaper.thumbnailUrl}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                                        <div class="card-body p-3">
+                                            <h6 class="mb-1" th:text="${wallpaper.name}">壁纸名称</h6>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-star me-1"></i>
+                                                    <span th:text="${wallpaper.requiredScore}">0</span> 积分
+                                                </span>
+                                                <span class="text-muted small" th:text="${wallpaper.resolution}">分辨率</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="/quiz/wallpapers" class="btn btn-outline-custom">
+                                <i class="bi bi-arrow-right me-2"></i>查看全部壁纸
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div th:if="${userScore != null}" class="sidebar mb-4">
+                        <h5><i class="bi bi-person-circle me-2"></i>我的积分</h5>
+                        
+                        <div class="text-center py-4">
+                            <div class="display-4 text-primary fw-bold" th:text="${userScore.currentScore}">0</div>
+                            <div class="text-muted">当前可用积分</div>
+                        </div>
+                        
+                        <div class="row text-center">
+                            <div class="col-6 border-end">
+                                <div class="fw-bold" th:text="${userScore.totalScore}">0</div>
+                                <div class="text-muted small">累计积分</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold" th:text="${userScore.quizzesCompleted}">0</div>
+                                <div class="text-muted small">完成题目</div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row text-center">
+                            <div class="col-6 border-end">
+                                <div class="fw-bold text-success" th:text="${userScore.correctAnswers}">0</div>
+                                <div class="text-muted small">答对</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold text-danger" th:text="${userScore.incorrectAnswers}">0</div>
+                                <div class="text-muted small">答错</div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${userScore.consecutiveCorrect > 0}" class="mt-3 text-center">
+                            <span class="badge bg-danger">
+                                <i class="bi bi-fire me-1"></i>
+                                连续答对 <span th:text="${userScore.consecutiveCorrect}">0</span> 题
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar">
+                        <h5><i class="bi bi-lightbulb me-2"></i>积分规则</h5>
+                        <ul class="list-unstyled text-muted small">
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                简单题目：+10分/题
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                中等题目：+15分/题
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                困难题目：+20分/题
+                            </li>
+                            <li class="py-2 border-bottom">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                连续答对可解锁特殊徽章
+                            </li>
+                            <li class="py-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                积分可用于兑换精美壁纸
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+    
+    <th:block th:fragment="customScripts">
+        <style>
+            .bg-purple {
+                background-color: #9c27b0 !important;
+            }
+        </style>
+    </th:block>
+</body>
+</html>
